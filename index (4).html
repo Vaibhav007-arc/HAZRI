@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hazri</title>
+<meta name="claude:search" content="Hazri is a student attendance tracker. Upload a timetable screenshot or type classes in, mark each class present, absent or cancelled, and see subject-wise percentages, a bunk calculator, a month calendar and a weekly trend. Mobile-first with light and dark themes. Data stays in the browser.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<script src="config.js"></script><script src="https://accounts.google.com/gsi/client" async defer></script>
+<meta name="theme-color" content="#030616" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#EEF4FA" media="(prefers-color-scheme: light)">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hazri">
+<link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F2F4FA;--sf:#fff;--ink:#12152B;--mut:#5F6482;--ln:#E1E4F0;--brand:#4338E0;--hero:#3B32D6;--ok:#0A8A64;--bad:#D6303E;--onc:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0C0E1E;--sf:#161933;--ink:#ECEEFF;--mut:#9CA1C6;--ln:#262A50;--brand:#948DFF;--hero:#4A41E8;--ok:#2DD4A0;--bad:#FF7A84;--onc:#0C0E1E;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0C0E1E;--sf:#161933;--ink:#ECEEFF;--mut:#9CA1C6;--ln:#262A50;--brand:#948DFF;--hero:#4A41E8;--ok:#2DD4A0;--bad:#FF7A84;--onc:#0C0E1E;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 Figtree,system-ui,sans-serif;padding-bottom:104px}
+h1,h2,h3,.num{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif;margin:0;letter-spacing:-.02em}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+#app{max-width:600px;margin:0 auto;padding:12px 16px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.top h1{font-size:32px;font-weight:800}.top p{margin:0;color:var(--mut);font-size:14px}
+.ib{width:42px;height:42px;border-radius:14px;border:1px solid var(--ln);background:var(--sf);font-size:18px}
+.mu{color:var(--mut)}.bad{color:var(--bad)}
+.hero{background:var(--hero);color:#fff;border-radius:28px;padding:20px;display:flex;gap:18px;align-items:center;margin-bottom:18px}
+.hero h2{font-size:22px;font-weight:700}.hero p{margin:6px 0 0;font-size:15px}
+.rw{position:relative;flex:none;width:112px;height:112px}.rw b{position:absolute;inset:0;display:grid;place-items:center;font:800 32px "Bricolage Grotesque",sans-serif}
+@keyframes draw{from{stroke-dashoffset:var(--c)}}.first .arc{animation:draw 1.1s cubic-bezier(.2,.8,.2,1)}
+.dn{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.dn>div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.dn b{font:700 20px "Bricolage Grotesque",sans-serif}.dn>button{width:42px;height:42px;border-radius:14px;border:1px solid var(--ln);background:var(--sf);font-size:22px}
+.chip{border:0;background:var(--brand);color:var(--onc);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:600}
+.cls{position:relative;overflow:hidden;display:grid;grid-template-columns:64px 1fr;gap:6px 12px;background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:14px 14px 14px 20px;margin-bottom:10px}
+.cls::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--c)}.cls.hol{opacity:.6}.cls p{margin:0}
+.tm{display:flex;flex-direction:column}.tm b{font:700 17px "Bricolage Grotesque",sans-serif}.tm span{color:var(--mut);font-size:13px}.cls h3{font-size:19px;font-weight:700}
+.bt{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.bt button{padding:11px 4px;border-radius:12px;border:1.5px solid var(--ln);background:transparent;font-weight:600;font-size:14px;transition:transform .12s}.bt button:active{transform:scale(.94)}
+.bt .on{color:var(--onc);border-color:transparent}.bt .st{animation:stamp .3s cubic-bezier(.3,1.6,.5,1)}@keyframes stamp{from{transform:scale(1.25) rotate(-6deg)}}
+.b-p.on{background:var(--ok)}.b-a.on{background:var(--bad)}.b-c.on{background:var(--mut)}
+.tp{grid-column:1/-1;font-size:14px;color:var(--mut)}
+.btn{border:1px solid var(--ln);background:var(--sf);border-radius:14px;padding:12px 16px;font-weight:600;text-align:center;display:inline-block}.btn.pri{background:var(--brand);border-color:var(--brand);color:var(--onc)}.sm{padding:8px 12px;font-size:14px}
+.cm{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.cm h2{font-size:24px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.cal span{text-align:center;color:var(--mut);font-size:13px}
+.cd{aspect-ratio:1;border-radius:14px;border:1px solid var(--ln);background:var(--sf);position:relative;font-weight:600}.cd.td{border:2px solid var(--brand)}
+.cd s{position:absolute;bottom:6px;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:currentColor}
+.d-ok s{color:var(--ok)}.d-bad s{color:var(--bad)}.d-mu s{color:var(--mut)}.lg{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:13px;color:var(--mut)}
+.sb,.tr,.up{background:var(--sf);border:1px solid var(--ln);border-radius:20px;padding:16px;margin-bottom:12px}.up h2,.tr h3{font-size:22px}.up p{margin:6px 0 0}
+.sh{display:flex;justify-content:space-between;align-items:baseline}.sh h3{font-size:19px}.sh b{font:800 24px "Bricolage Grotesque",sans-serif}
+.bar{position:relative;height:12px;border-radius:99px;background:var(--bg);margin:10px 0}.bar i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--c)}.bar u{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink);border-radius:2px}
+.tg{display:flex;align-items:center;gap:10px;margin-top:8px}.tg button{width:34px;height:34px;border-radius:10px;border:1px solid var(--ln);background:var(--bg)}
+.bars{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;height:170px;margin-top:12px}.bars div{display:flex;flex-direction:column;text-align:center;font-size:12px}
+.bw{flex:1;display:flex;align-items:flex-end}.bw i{width:100%;border-radius:8px 8px 4px 4px;background:var(--ok)}.bw i.lo{background:var(--bad)}.bw i.nil{background:var(--ln)}.bars em{font-style:normal;color:var(--mut);font-size:11px}
+.pr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--ln)}.pr>div{flex:1;min-width:0}.pr p{margin:0}.dh{margin:20px 0 4px;font-size:18px}
+.ac{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.ac .btn{flex:1}.pr>.mini{display:flex;gap:6px;flex:none}.mini button{width:38px;height:36px;border-radius:10px;border:1.5px solid var(--ln);background:transparent;font-weight:700}.mini .on{color:var(--onc);border-color:transparent}.row label{display:block;font-size:14px}.row label input{margin-top:4px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--sf);border-top:1px solid var(--ln);padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));z-index:10}
+nav div{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:600px;margin:0 auto}
+nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;border-radius:14px;color:var(--mut);font-size:12px;font-weight:600}
+nav button[aria-current=page]{background:var(--bg);color:var(--brand)}nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sheet,.ov{position:fixed;inset:0;background:rgba(8,10,28,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet>div{background:var(--sf);width:100%;max-width:600px;max-height:90vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px))}.sheet h2{font-size:24px}
+.ov{align-items:center;padding:24px}.ov>div{background:var(--sf);border-radius:24px;padding:24px;max-width:340px;text-align:center}
+.spin{width:34px;height:34px;border:4px solid var(--ln);border-top-color:var(--brand);border-radius:50%;margin:0 auto 14px;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px;border:1px solid var(--ln);border-radius:16px;margin:10px 0}.s3{grid-column:1/-1}.s2{grid-column:span 2}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:10px;width:100%;min-width:0}
+.ck{display:flex;gap:10px;align-items:center;margin-top:12px}.ck input{width:auto}
+.empty{text-align:center;padding:36px 20px;border:2px dashed var(--ln);border-radius:24px}.empty h2{font-size:24px}.empty p{margin:8px 0 16px}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:14px;font-weight:600;transition:.25s;z-index:30;max-width:90vw;text-align:center}#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root{--cy:#00D4FF;--bg:#EEF4FA;--sf:#fff;--ink:#0A1226;--mut:#546079;--ln:#DCE5F0;--brand:#0079A8;--hero:#071A33;--cyd:rgba(0,121,168,.12);--onc:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#030616;--sf:#0B1226;--ink:#EEF3FF;--mut:#93A0BF;--ln:#1A2440;--brand:#00D4FF;--hero:#0B1E3F;--cyd:rgba(0,212,255,.14);--onc:#030616}}
+:root[data-theme=dark]{--bg:#030616;--sf:#0B1226;--ink:#EEF3FF;--mut:#93A0BF;--ln:#1A2440;--brand:#00D4FF;--hero:#0B1E3F;--cyd:rgba(0,212,255,.14);--onc:#030616}
+.lg2{display:flex;align-items:center;gap:12px}.lgo{width:42px;height:42px;flex:none}.top h1{font-size:26px}.top p{font:500 10.5px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.24em;text-transform:uppercase;color:var(--brand)}
+.brand{display:none;align-items:center;gap:12px;margin:0 6px 28px}.brand b{display:block;font:800 24px "Bricolage Grotesque",sans-serif}.brand small{font:500 10px ui-monospace,Menlo,monospace;letter-spacing:.24em;text-transform:uppercase;color:var(--brand)}
+.hero{border:1px solid rgba(0,212,255,.28);box-shadow:0 24px 60px -34px var(--cy)}.hero .arc{stroke:var(--cy)}.tm b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:-.02em}
+.cls,.sb,.cd,.btn,.ib{transition:transform .2s,border-color .2s,background .2s}.ib:active{transform:rotate(90deg) scale(.9)}
+@media(hover:hover){.cls:hover,.sb:hover{transform:translateY(-3px);border-color:var(--brand)}.cd:hover{transform:scale(1.08);border-color:var(--brand)}.btn:hover{border-color:var(--brand)}}
+nav{border-radius:22px 22px 0 0;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--sf) 86%,transparent)}nav button{transition:background .25s,color .25s}nav button[aria-current=page]{background:var(--cyd);color:var(--brand)}nav button[aria-current=page] svg{animation:bob .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bob{from{transform:translateY(5px) scale(.8)}}@keyframes rise{from{opacity:0;transform:translateY(18px)}}@keyframes grow{from{width:0}}@keyframes up{from{transform:scaleY(0)}}
+.enter>*{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}.enter>:nth-child(n+2){animation-delay:.06s}.enter>:nth-child(n+3){animation-delay:.12s}.enter>:nth-child(n+4){animation-delay:.18s}.enter>:nth-child(n+5){animation-delay:.24s}.enter>:nth-child(n+6){animation-delay:.3s}
+.enter .arc{animation:draw 1.1s cubic-bezier(.2,.8,.2,1)}.enter .bar i{animation:grow .9s .2s cubic-bezier(.2,.8,.2,1) both}.enter .bw i{transform-origin:bottom;animation:up .8s .2s cubic-bezier(.2,.8,.2,1) both}
+#spl{position:fixed;inset:0;z-index:50;display:grid;place-items:center;text-align:center;background:var(--bg);pointer-events:none;animation:splOut .5s 1.4s ease forwards}#spl b{display:block;margin-top:18px;font:800 34px "Bricolage Grotesque",sans-serif;letter-spacing:.06em;animation:rise .5s .7s both}#spl small{display:block;margin-top:6px;font:500 11px ui-monospace,Menlo,monospace;letter-spacing:.3em;text-transform:uppercase;color:var(--brand);animation:rise .5s .85s both}
+#spl .sq{transform-box:fill-box;transform-origin:center;animation:pop .6s cubic-bezier(.3,1.5,.5,1) both}#spl .ck{stroke-dasharray:1;stroke-dashoffset:1;animation:ckd .5s .45s ease forwards}
+@keyframes pop{from{transform:scale(.4);opacity:0}}@keyframes ckd{to{stroke-dashoffset:0}}@keyframes splOut{to{opacity:0;visibility:hidden}}
+@media(min-width:900px){body{padding-bottom:40px}#app{max-width:none;margin:0;padding:28px 40px 28px 288px}#main{max-width:1040px}.top{justify-content:flex-end}.top .lg2{display:none}
+nav{top:0;right:auto;width:248px;border:0;border-right:1px solid var(--ln);border-radius:0;padding:28px 16px;background:var(--sf);backdrop-filter:none}.brand{display:flex}nav div{display:flex;flex-direction:column;max-width:none;margin:0}nav button{flex-direction:row;justify-content:flex-start;gap:12px;padding:13px 14px;font-size:15px}
+.v-today{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);column-gap:32px;align-items:start}.v-today>*{grid-column:2}.v-today>.dn{grid-column:1/-1}.v-today>.hero{grid-column:1;grid-row:2/span 40;position:sticky;top:24px;flex-direction:column;text-align:center}
+.v-subj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.v-subj>.tr,.v-subj>.empty{grid-column:1/-1}.v-cal,.v-plan{max-width:720px}
+.sheet{align-items:center}.sheet>div{border-radius:24px;max-width:560px}#toast{bottom:28px}}
+@media(prefers-reduced-motion:reduce){#spl{display:none}}
+
+/* motion v2 */
+:root{--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.3,1.6,.5,1)}
+body{background-image:radial-gradient(70vmax 45vmax at 100% -10%,var(--cyd),transparent 60%),radial-gradient(60vmax 45vmax at -10% 110%,var(--cyd),transparent 60%);background-attachment:fixed}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--hero) 35%,color-mix(in srgb,var(--hero) 60%,#00D4FF));background-size:220% 220%;animation:flow 12s ease-in-out infinite}
+.hero>*{position:relative;z-index:1}
+.hero::after{content:"";position:absolute;top:-40%;bottom:-40%;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.16),transparent);transform:skewX(-20deg);animation:sheen 7s 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes flow{0%,100%{background-position:0 0}50%{background-position:100% 100%}}
+@keyframes sheen{to{left:140%}}
+.cls{transition:transform .25s var(--ease),border-color .25s,box-shadow .25s}
+.cls::before{transition:width .25s var(--ease)}
+@media(hover:hover){.cls:hover,.sb:hover{box-shadow:0 16px 32px -20px var(--brand)}.cls:hover::before{width:9px}}
+.btn:active{transform:scale(.96)}.cd:active{transform:scale(.9)}nav button:active{transform:scale(.9)}
+.b-p{--bc:var(--ok)}.b-a{--bc:var(--bad)}.b-c{--bc:var(--mut)}
+.bt .on{box-shadow:0 8px 20px -8px var(--bc)}
+@keyframes burst{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--bc) 55%,transparent)}to{box-shadow:0 0 0 16px transparent}}
+.bt .st{animation:stamp .32s var(--spring),burst .6s ease-out}
+.cd.td{animation:tdp 2.6s ease-in-out infinite}@keyframes tdp{50%{box-shadow:0 0 0 5px var(--cyd)}}
+.enter .cd{animation:pop .45s var(--spring) backwards}
+.enter .cd:nth-child(4n+1){animation-delay:.04s}.enter .cd:nth-child(4n+2){animation-delay:.08s}.enter .cd:nth-child(4n+3){animation-delay:.12s}.enter .cd:nth-child(4n){animation-delay:.16s}
+.cd s{animation:pop .4s .25s var(--spring) backwards}
+.enter>:nth-child(n+7){animation-delay:.36s}.enter>:nth-child(n+9){animation-delay:.42s}
+#toast{transition:opacity .25s,transform .5s var(--spring)}
+@keyframes fade{from{opacity:0}}@keyframes slideUp{from{transform:translateY(46px);opacity:0}}
+.sheet,.ov{animation:fade .25s ease both}.sheet>div,.ov>div{animation:slideUp .45s var(--spring) both}
+.sheet.still,.sheet.still>div{animation:none}
+#spl .sq{filter:drop-shadow(0 0 18px rgba(0,212,255,.55))}
+.up .row{margin:12px 0 6px}
+
+/* classroom + accounts */
+nav div{grid-template-columns:repeat(5,1fr)}
+a{color:var(--brand)}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 14px}
+.seg button{padding:10px 2px;border-radius:12px;border:1.5px solid var(--ln);background:transparent;font-weight:600;font-size:13px;transition:background .2s,color .2s,transform .12s}.seg button:active{transform:scale(.95)}
+.seg .on{background:var(--brand);color:var(--onc);border-color:transparent}
+.cw{position:relative;overflow:hidden;background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:14px 14px 14px 20px;margin-bottom:10px;animation:rise .45s var(--ease) backwards}
+.cw::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--c)}
+.cw h3{font-size:18px;font-weight:700;min-width:0;overflow-wrap:anywhere}.cw p{margin:5px 0 0}.cw .sh{gap:10px;align-items:flex-start}.an{white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{display:inline-block;flex:none;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid var(--ln);color:var(--mut)}
+.tag.done{color:var(--ok);border-color:var(--ok)}.tag.miss{color:var(--bad);border-color:var(--bad)}.tag.todo{color:var(--brand);border-color:var(--brand)}
+.ar{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--ln)}
+.av{width:40px;height:40px;flex:none;border-radius:50%;background:var(--brand);color:var(--onc);display:grid;place-items:center;font:700 18px "Bricolage Grotesque",sans-serif}
+button:disabled{opacity:.6;cursor:default}
+@media(min-width:900px){.v-room{max-width:720px}}
+
+/* classroom v2 */
+.crh{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;padding:18px;border-radius:26px;color:#fff;margin-bottom:12px;background:linear-gradient(135deg,var(--hero) 35%,color-mix(in srgb,var(--hero) 55%,#00D4FF));background-size:220% 220%;animation:flow 12s ease-in-out infinite;border:1px solid rgba(0,212,255,.28);box-shadow:0 24px 60px -34px var(--cy)}
+.crh .arc{stroke:var(--cy)}
+.crr{position:relative;flex:none;width:84px;height:84px}.crr b{position:absolute;inset:0;display:grid;place-items:center;font:800 22px "Bricolage Grotesque",sans-serif}
+.crt{flex:1;min-width:0}.crt h2{font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.crt p{margin:2px 0 0;font-size:13px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.syn{flex:none;width:44px;height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center}
+.syn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.syn.busy svg{animation:spin .9s linear infinite}
+.stx{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.sx{border:1px solid var(--ln);background:var(--sf);border-radius:18px;padding:12px 6px;text-align:center;transition:transform .2s,border-color .2s}.sx:active{transform:scale(.96)}
+.sx b{display:block;font:800 26px "Bricolage Grotesque",sans-serif;line-height:1.1}.sx span{font-size:12px;color:var(--mut);font-weight:600}.sx.r b{color:var(--bad)}
+.pls{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:2px 16px}.pls::-webkit-scrollbar{display:none}
+.pl{flex:none;display:flex;align-items:center;gap:6px;max-width:220px;padding:9px 14px;border-radius:99px;border:1.5px solid var(--ln);background:var(--sf);font-weight:600;font-size:14px;transition:background .2s,color .2s,transform .12s}.pl:active{transform:scale(.95)}
+.pl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl em{font-style:normal;font-size:12px;background:var(--bg);border-radius:99px;padding:1px 8px;color:var(--mut)}
+.pl.on{background:var(--brand);color:var(--onc);border-color:transparent}.pl.on em{background:color-mix(in srgb,var(--onc) 22%,transparent);color:inherit}
+.cch .pl{padding:6px 12px;font-size:13px;margin-bottom:2px}
+.lst{animation:none}.enter>.lst{animation:none}
+.cw{animation-delay:min(calc(var(--i,0)*45ms),450ms)}
+.cw .top2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cc{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mut);min-width:0}.cc i{width:9px;height:9px;border-radius:50%;flex:none}.cc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cw h3{margin:6px 0 8px}
+.dp{display:inline-block;padding:4px 10px;border-radius:10px;background:var(--bg);font-size:13px;font-weight:600;color:var(--mut)}
+.dp.warn{background:color-mix(in srgb,#E8960C 18%,transparent);color:color-mix(in srgb,#E8960C 70%,var(--ink))}.dp.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.dt{margin-top:10px;border-top:1px dashed var(--ln);padding-top:8px}.dt summary{cursor:pointer;font-weight:600;color:var(--brand);font-size:14px;list-style:none}.dt summary::-webkit-details-marker{display:none}
+.dt summary::after{content:" \25BE"}.dt[open] summary::after{content:" \25B4"}
+.ats{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.att{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--ln);border-radius:12px;text-decoration:none;color:var(--ink);background:var(--bg);font-size:14px;min-width:0}.att span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ak{font-style:normal;flex:none;font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;color:#fff;background:#4F46F0}.k-Video{background:#D6303E}.k-Link{background:#0E8FD8}.k-Form{background:#B04FD8}.k-File{background:#0A8A64}
+.ol{display:block;width:fit-content;margin-top:10px;font-weight:600;font-size:14px;text-decoration:none}
+.gh{margin:18px 2px 8px;font:700 13px "Bricolage Grotesque",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.note{padding:12px 14px;border-radius:14px;border:1px solid var(--ln);background:var(--sf);margin-bottom:12px;display:flex;gap:10px;align-items:center;justify-content:space-between}.note.bad{border-color:var(--bad);color:var(--bad)}
+.sk{height:104px;border-radius:18px;margin-bottom:10px;background:linear-gradient(90deg,var(--sf) 30%,var(--ln) 50%,var(--sf) 70%);background-size:300% 100%;animation:shim 1.3s linear infinite}@keyframes shim{to{background-position:-300% 0}}
+@media(min-width:900px){.v-room{max-width:760px}.pls{margin:0 0 12px;padding:2px 0}}
+
+/* tutorial */
+.tv{border-radius:18px;overflow:hidden;animation:fin .4s both}
+.sv{display:block;width:100%;height:auto;background:var(--bg);border:1px solid var(--ln);border-radius:18px}
+.f-sf{fill:var(--sf)}.f-bg{fill:var(--bg)}.f-ln{fill:var(--ln)}.f-br{fill:var(--brand)}.f-ok{fill:var(--ok)}.f-ink{fill:var(--ink)}.f-mut{fill:var(--mut)}.f-onc{fill:var(--onc)}.s-ln{stroke:var(--ln)}.dim{fill:var(--ink);opacity:.12}
+@keyframes fin{from{opacity:0;transform:translateY(8px)}}
+.fi{animation:fin .5s var(--d,0s) both}
+.rv{transform-box:fill-box;transform-origin:100% 50%;animation:rvl 1.5s .3s steps(26) both}@keyframes rvl{to{transform:scaleX(0)}}
+.rp{fill:var(--brand);opacity:0;transform-box:fill-box;transform-origin:center;animation:rip .65s both}@keyframes rip{from{transform:scale(0);opacity:.45}to{transform:scale(1);opacity:0}}
+.pu{transform-box:fill-box;transform-origin:center;animation:pop2 1.4s 2.6s ease-in-out infinite}@keyframes pop2{50%{transform:scale(1.07)}}
+.cur{transform:translate(var(--sx),var(--sy));animation:cmove 1.3s .5s cubic-bezier(.4,0,.2,1) both}@keyframes cmove{to{transform:translate(var(--ex),var(--ey))}}
+.hl{animation:hl .4s 1.9s both}@keyframes hl{to{fill:var(--cyd);stroke:var(--brand)}}
+.tbar{height:4px;border-radius:9px;background:var(--ln);overflow:hidden;margin:12px 0 10px}.tbar i{display:block;height:100%;background:var(--brand);transform-origin:left;animation:tfill 5.2s linear both}@keyframes tfill{from{transform:scaleX(0)}}
+.tdots{display:flex;gap:8px;justify-content:center;margin-bottom:12px}
+.td{position:relative;width:8px;height:8px;padding:0;border:0;border-radius:99px;background:var(--ln);transition:width .3s var(--spring),background .3s}.td::after{content:"";position:absolute;inset:-10px -4px}.td.on{width:26px;background:var(--brand)}
+.tt{font-size:20px}a.btn{text-decoration:none}
+.pulse{animation:pulse2 2.2s ease-in-out infinite}@keyframes pulse2{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--brand) 45%,transparent)}60%{box-shadow:0 0 0 12px transparent}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lg" viewBox="0 0 100 100"><rect x="6" y="6" width="88" height="88" rx="20" fill="#00D4FF"/><path d="M35 56L44.5 65.5L68 40" fill="none" stroke="#030616" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+<div id="spl" aria-hidden="true"><div><svg viewBox="0 0 100 100" width="104" height="104"><rect class="sq" x="6" y="6" width="88" height="88" rx="20" fill="#00D4FF"/><path class="ck" pathLength="1" d="M35 56L44.5 65.5L68 40" fill="none" stroke="#030616" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>HAZRI</b><small>Attendance tracker</small></div></div>
+<div id="app">
+  <header class="top"><div class="lg2"><svg class="lgo" aria-hidden="true"><use href="#lg"/></svg><div><h1>Hazri</h1><p>Attendance tracker</p></div></div><div style="display:flex;gap:8px"><button class="ib" id="ab" data-a="acct" aria-label="Accounts"></button><button class="ib" id="ib" data-a="inst" aria-label="Install app" hidden>⤓</button><button class="ib" data-a="theme" aria-label="Switch theme">◐</button></div></header>
+  <main id="main"></main>
+</div>
+<nav><span class="brand"><svg class="lgo" aria-hidden="true"><use href="#lg"/></svg><span><b>Hazri</b><small>Attendance tracker</small></span></span><div>
+  <button data-a="tab" data-v="today"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Today</button>
+  <button data-a="tab" data-v="cal"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Calendar</button>
+  <button data-a="tab" data-v="subj"><svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>Subjects</button>
+  <button data-a="tab" data-v="room"><svg viewBox="0 0 24 24"><path d="M4 5h12a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3z"/><path d="M8 9h7M8 13h5"/></svg>Classroom</button>
+  <button data-a="tab" data-v="plan"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>Timetable</button>
+</div></nav>
+<div id="sh"></div><div id="ov"></div><div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+COL=['#4F46F0','#0A8A64','#E8960C','#D6303E','#0E8FD8','#B04FD8','#E0568B','#6B8E23'],DM={mon:1,tue:2,wed:3,thu:4,fri:5,sat:6,sun:0},
+ST={p:'Present',a:'Absent',c:'Cancelled',h:'Holiday'};
+let S={subjects:[],slots:[],rec:{},theme:''},V='today',dt=new Date(),cm=new Date(),draft=null,busy=false,first=true,lm='',det=null,xd=null,lk='',rsf=0,ctl,sample,dl,lim;
+let AC={list:[],cur:''};try{Object.assign(AC,JSON.parse(localStorage.getItem('hazri_ac')||'{}'))}catch(e){}
+if(!Array.isArray(AC.list))AC.list=[];if(AC.cur&&!AC.list.some(a=>a.id==AC.cur))AC.cur='';
+const dk=e=>'hazri1'+(e?':'+e:''),ldS=e=>{try{return JSON.parse(localStorage.getItem(dk(e))||'null')}catch(x){return null}};
+try{Object.assign(S,ldS(AC.cur)||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(dk(AC.cur),JSON.stringify(S))}catch(e){}},saveAC=()=>{try{localStorage.setItem('hazri_ac',JSON.stringify(AC))}catch(e){}};
+const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),uid=()=>Math.random().toString(36).slice(2,9);
+const sub=id=>S.subjects.find(x=>x.id==id)||{name:'?',c:'#888',t:75};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nt=s=>{const m=String(s||'').match(/(\d{1,2})[:.](\d{2})/);return m?pad(+m[1])+':'+m[2]:''};
+const norm=r=>({subject:String(r.subject||'').trim(),day:DM[String(r.day||'').slice(0,3).toLowerCase()]??1,start:nt(r.start),end:nt(r.end),room:String(r.room||'').trim(),teacher:String(r.teacher||'').trim(),grp:String(r.group||'').trim().toUpperCase()});
+const blank=()=>({subject:'',day:dt.getDay(),start:'',end:'',room:'',teacher:'',grp:''});
+const toast=m=>{const t=$('#toast');t.textContent=m;t.className='show';clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',2800)};
+const apply=()=>{if(S.theme)document.documentElement.dataset.theme=S.theme};apply();
+const slotsFor=d=>S.slots.filter(x=>x.day==d.getDay()).concat((S.extras||[]).filter(x=>x.date==ymd(d))).sort((a,b)=>a.start.localeCompare(b.start));
+
+function st(id){let p=0,a=0;for(const k in S.rec){const r=S.rec[k];if(id&&r.u!=id)continue;if(r.s=='p')p++;else if(r.s=='a')a++}(id?[sub(id)]:S.subjects).forEach(x=>{if(x.b1){p+=x.b0||0;a+=x.b1-(x.b0||0)}});return{p,a,n:p+a,pct:p+a?p/(p+a)*100:null}}
+function tip(id){const s=st(id),T=sub(id).t,t=T/100;if(!s.n)return{m:'No classes marked yet.',ok:true};
+ if(s.pct>=T){const k=Math.floor(s.p/t-s.n+1e-9);return{m:k>0?'You can miss '+k+' more '+(k>1?'classes':'class')+'.':'Do not miss any class, you are right on the line.',ok:true}}
+ return{m:'Attend the next '+Math.ceil((t*s.n-s.p)/(1-t)-1e-9)+' classes in a row.',ok:false}}
+const ring=(v,z,w,col,tr)=>{const r=(z-w)/2,c=2*Math.PI*r,o=c*(1-Math.min(v||0,100)/100),h=z/2;return `<svg width="${z}" height="${z}" viewBox="0 0 ${z} ${z}" style="--c:${c}" aria-hidden="true"><circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="${tr}" stroke-width="${w}"/><circle class="arc" cx="${h}" cy="${h}" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${o}" transform="rotate(-90 ${h} ${h})"/></svg>`};
+
+function hero(){const s=st();const W=[];S.subjects.forEach(x=>{const q=st(x.id);if(q.n&&q.pct<x.t)W.push({x,q})});const lo=W.length?Math.min(...W.map(z=>z.q.pct)):0,T=W.filter(z=>z.q.pct-lo<1e-9);
+ const m=!s.n?'Mark a class and your overall percentage will show up here.':T.length>1?'Lowest attendance, '+Math.round(lo)+'% each:<br>'+T.map(z=>'<b>'+esc(z.x.name)+'</b>: '+tip(z.x.id).m).join('<br>'):T.length?esc(T[0].x.name)+' is at '+Math.round(lo)+'%. '+tip(T[0].x.id).m:'Every subject is above its target. Keep it up.';
+ return `<section class="hero"><div class="rw">${ring(s.pct,112,12,'#fff','rgba(255,255,255,.25)')}<b>${s.n?Math.round(s.pct)+'%':'–'}</b></div><div><h2>Overall attendance</h2><p>${m}</p></div></section>`}
+
+function card(x){const k=ymd(dt),u=sub(x.sub),r=S.rec[k+'|'+x.id]?.s,tp=tip(x.sub),s=st(x.sub);
+ return `<article class="cls${r=='h'?' hol':''}" style="--c:${u.c}"><div class="tm"><b>${x.start}</b><span>${x.end||''}</span></div><div><h3>${esc(u.name)}</h3><p class="mu">${esc(x.room||'No room listed')}${x.grp?', '+esc(x.grp):''}</p>${x.teacher?`<p class="mu">${esc(x.teacher)}</p>`:''}${x.date?`<p class="mu">Extra class <button class="chip" data-a="xdel" data-i="${x.id}">Remove</button></p>`:''}</div><div class="bt">${['p','a','c'].map(v=>`<button class="b-${v}${r==v?' on'+(lm==k+'|'+x.id?' st':''):''}" data-a="mk" data-k="${k}" data-s="${x.id}" data-v="${v}" aria-pressed="${r==v}">${ST[v]}</button>`).join('')}</div><p class="tp${tp.ok?'':' bad'}">${r=='h'?'Holiday, not counted. ':''}${s.n?'<b>'+s.pct.toFixed(0)+'%</b> now. ':''}${tp.m}</p></article>`}
+
+function today(){const k=ymd(dt),sl=slotsFor(dt),isT=k==ymd(new Date()),xb='<button class="btn" style="width:100%;margin-top:10px" data-a="xnew">Add an extra class on this day</button>';
+ const h=`<div class="dn"><button data-a="day" data-v="-1" aria-label="Previous day">‹</button><div><b>${D[dt.getDay()]}, ${dt.getDate()} ${MON[dt.getMonth()]}</b>${isT?'':'<button class="chip" data-a="now">Back to today</button>'}</div><button data-a="day" data-v="1" aria-label="Next day">›</button></div>${hero()}`;
+ if(!S.slots.length&&!sl.length)return h+`<div class="empty"><h2>Add your timetable first</h2><p class="mu">Upload a screenshot or add classes yourself. Then you can mark them here every day.</p><button class="btn pri" data-a="tab" data-v="plan">Open timetable</button></div>${xb}`;
+ if(!sl.length)return h+`<div class="empty"><h2>No classes this day</h2><p class="mu">Take a break, or check another day.</p></div>${xb}`;
+ const all=sl.every(x=>S.rec[k+'|'+x.id]?.s=='h');
+ return h+sl.map(card).join('')+`<button class="btn" style="width:100%" data-a="hol" data-k="${k}">${all?'Remove holiday':'Day off? Mark the whole day as holiday'}</button>${xb}`}
+
+function cal(){const y=cm.getFullYear(),m=cm.getMonth(),n=new Date(y,m+1,0).getDate(),off=(new Date(y,m,1).getDay()+6)%7,tk=ymd(new Date()),pre=y+'-'+pad(m+1),dots={};let P=0,A=0;
+ for(const k in S.rec){const d=k.split('|')[0],s=S.rec[k].s;(dots[d]=dots[d]||{})[s]=1;if(d.startsWith(pre)){s=='p'&&P++;s=='a'&&A++}}
+ let c='';for(let i=0;i<off;i++)c+='<i></i>';
+ for(let d=1;d<=n;d++){const key=pre+'-'+pad(d),o=dots[key]||{},z=o.a?'d-bad':o.p?'d-ok':(o.h||o.c)?'d-mu':'';c+=`<button class="cd ${z}${key==tk?' td':''}" data-a="pick" data-d="${key}">${d}${z?'<s></s>':''}</button>`}
+ return `<div class="cm"><button class="ib" data-a="mo" data-v="-1" aria-label="Previous month">‹</button><h2>${MON[m]} ${y}</h2><button class="ib" data-a="mo" data-v="1" aria-label="Next month">›</button></div><div class="cal">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<span>${x}</span>`).join('')}${c}</div><div class="lg"><span style="color:var(--ok)">● Present</span><span style="color:var(--bad)">● Absent</span><span>● Cancelled or holiday</span></div><p class="mu">This month: ${P} present, ${A} absent. Tap a day to see its classes.</p>`}
+
+function trend(){const n=new Date(),mon=new Date(n.getFullYear(),n.getMonth(),n.getDate()-((n.getDay()+6)%7)),W=[];
+ for(let i=5;i>=0;i--){const a=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()-7*i),b=new Date(a.getFullYear(),a.getMonth(),a.getDate()+7),A=ymd(a),B=ymd(b);let p=0,q=0;
+  for(const k in S.rec){const d=k.split('|')[0];if(d>=A&&d<B){const s=S.rec[k].s;s=='p'&&p++;s=='a'&&q++}}W.push({l:a.getDate()+' '+MON[a.getMonth()],v:p+q?p/(p+q)*100:null})}
+ return `<section class="tr"><h3>Last 6 weeks</h3><div class="bars">${W.map(w=>`<div><div class="bw"><i style="height:${w.v??4}%" class="${w.v==null?'nil':w.v<75?'lo':''}"></i></div><span>${w.v==null?'–':Math.round(w.v)+'%'}</span><em>${w.l}</em></div>`).join('')}</div></section>`}
+
+function subj(){if(!S.subjects.length)return `<div class="empty"><h2>No subjects yet</h2><p class="mu">Subjects will appear here once you add a timetable.</p><button class="btn pri" data-a="tab" data-v="plan">Open timetable</button></div>`;
+ return trend()+S.subjects.map(x=>{const s=st(x.id),tp=tip(x.id);return `<article class="sb" style="--c:${x.c}"><div class="sh"><h3>${esc(x.name)}</h3><b class="${s.n&&!tp.ok?'bad':''}">${s.n?s.pct.toFixed(1)+'%':'–'}</b></div><div class="bar"><i style="width:${s.pct||0}%"></i><u style="left:${x.t}%" title="Target"></u></div><p class="mu" style="margin:0">${s.p} present, ${s.a} absent. ${tp.m}</p><div class="tg">Target <button data-a="tg" data-i="${x.id}" data-v="-5" aria-label="Lower target">−</button><b>${x.t}%</b><button data-a="tg" data-i="${x.id}" data-v="5" aria-label="Raise target">+</button><button class="btn sm" data-a="sdet" data-i="${x.id}" style="margin-left:auto">Details</button></div></article>`}).join('')}
+
+function plan(){const ok=(sample&&lim&&lim.images)||!!gk();
+ let h=`<section class="up"><h2>Add your timetable</h2><p class="mu">Upload a screenshot and AI will pull out the classes. You can review them before saving.</p><div class="ac">${ok?'<label class="btn pri">Choose screenshot<input type="file" id="f" accept="image/*" hidden></label>':''}<button class="btn${ok?'':' pri'}" data-a="new">Add manually</button></div>${ok?'':'<p class="mu">To read screenshots, add your free Gemini API key below. You can also add classes manually.</p>'}</section>`;
+ if(!(sample&&lim&&lim.images))h+=keycard();h+=instcard();
+ [1,2,3,4,5,6,0].forEach(d=>{const l=S.slots.filter(x=>x.day==d).sort((a,b)=>a.start.localeCompare(b.start));if(l.length)h+=`<h3 class="dh">${D[d]}</h3>`+l.map(x=>`<div class="pr"><div><b>${x.start}${x.end?' to '+x.end:''}</b><p class="mu">${esc(sub(x.sub).name)}${x.room?', '+esc(x.room):''}${x.grp?', '+esc(x.grp):''}</p></div><button class="btn sm" data-a="del" data-i="${x.id}" aria-label="Delete class">Delete</button></div>`).join('')});
+ return h+`<div class="ac" style="margin-top:28px"><button class="btn" data-a="exp">Attendance export (CSV)</button><button class="btn${rsf?' bad':''}" data-a="rs">${rsf?'Sure? Tap again':'Reset all data'}</button></div>`}
+
+function detail(){const u=sub(det),s=st(det),tp=tip(det),R=[];for(const k in S.rec){const r=S.rec[k];if(r.u==det&&r.s!='h')R.push(k)}R.sort().reverse();
+ return `<div class="sheet" data-a="close"><div role="dialog" aria-label="${esc(u.name)}"><h2>${esc(u.name)}</h2><div class="sh"><span class="mu">Target ${u.t}%</span><b class="${s.n&&!tp.ok?'bad':''}">${s.n?s.pct.toFixed(1)+'%':'–'}</b></div><div class="bar" style="--c:${u.c}"><i style="width:${s.pct||0}%"></i><u style="left:${u.t}%"></u></div><p class="${tp.ok?'mu':'bad'}">${s.p} present, ${s.a} absent, ${s.n} classes counted. ${tp.m}</p><h3 class="dh">Before you started using Hazri</h3><p class="mu" style="margin:0 0 8px">Enter your earlier attendance for this subject so the percentage is correct.</p><div class="row" style="grid-template-columns:1fr 1fr"><label class="mu">Classes attended<input type="number" min="0" inputmode="numeric" data-bs="b0" value="${u.b0||0}"></label><label class="mu">Total classes held<input type="number" min="0" inputmode="numeric" data-bs="b1" value="${u.b1||0}"></label></div><h3 class="dh">History</h3>${R.length?R.slice(0,60).map(k=>{const r=S.rec[k],[y,m,z]=k.split('|')[0].split('-'),d=new Date(+y,m-1,+z),sl=S.slots.concat(S.extras||[]).find(x=>x.id==k.split('|')[1]);return `<div class="pr"><div><b>${D[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]}</b><p class="mu">${sl?sl.start+(sl.grp?', '+esc(sl.grp):''):''}</p></div><div class="mini">${['p','a','c'].map(v=>`<button class="b-${v}${r.s==v?' on':''}" data-a="hs" data-k="${k}" data-v="${v}" aria-label="${ST[v]}">${ST[v][0]}</button>`).join('')}</div></div>`}).join(''):'<p class="mu">No classes marked yet.</p>'}<div class="ac"><button class="btn pri" data-a="close">Done</button></div></div></div>`}
+function xsheet(){return `<div class="sheet" data-a="close"><div role="dialog" aria-label="Extra class"><h2>Extra class on ${D[dt.getDay()]}, ${dt.getDate()} ${MON[dt.getMonth()]}</h2><p class="mu">Use this when a class is held that is not in your timetable. It counts only for this day.</p><datalist id="sl">${S.subjects.map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist><div class="row"><input class="s3" placeholder="Subject, e.g. Maths" list="sl" data-x="subject" value="${esc(xd.subject)}"><input type="time" data-x="start" value="${xd.start}" aria-label="Start"><input type="time" data-x="end" value="${xd.end}" aria-label="End"><input placeholder="Room" data-x="room" value="${esc(xd.room)}"></div><div class="ac"><button class="btn" data-a="close">Cancel</button><button class="btn pri" data-a="xsave">Add class</button></div></div></div>`}
+function sheet(){if(xd)return xsheet();if(det)return detail();if(tut)return tutsheet();if(accsh)return accsheet();if(!draft)return '';const ai=draft.src=='ai';
+ return `<div class="sheet" data-a="close"><div role="dialog" aria-label="Classes"><h2>${ai?'Review, then save':'Add a class'}</h2>${ai?'<p class="mu">AI can make mistakes. Please check names and times.</p>':''}${(draft.groups||[]).length?`<label class="ck" style="display:block">My lab group<select id="mg"><option value="">Keep all groups</option>${draft.groups.map(g=>`<option${draft.mine==g?' selected':''}>${esc(g)}</option>`).join('')}</select></label><p class="mu">Classes of other groups (shown faded) will not be saved.</p>`:''}<datalist id="sl">${S.subjects.map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist>${draft.rows.map((r,i)=>`<div class="row" data-i="${i}"${draft.mine&&r.grp&&r.grp!=draft.mine?' style="opacity:.4"':''}><input class="s3" placeholder="Subject, e.g. Maths" list="sl" data-f="subject" value="${esc(r.subject)}"><input class="s3" placeholder="Teacher" data-f="teacher" value="${esc(r.teacher||'')}"><select data-f="day" aria-label="Day">${[1,2,3,4,5,6,0].map(d=>`<option value="${d}"${r.day==d?' selected':''}>${D[d]}</option>`).join('')}</select><input type="time" data-f="start" value="${r.start}" aria-label="Start"><input type="time" data-f="end" value="${r.end}" aria-label="End"><input placeholder="Room" data-f="room" value="${esc(r.room)}"><input placeholder="Group, e.g. GPA" data-f="grp" value="${esc(r.grp||'')}"><button class="btn sm" data-a="rm" data-i="${i}">Remove</button></div>`).join('')}<button class="btn" data-a="addrow">Add another class</button>${ai&&S.slots.length?'<label class="ck"><input type="checkbox" id="rep" checked> Replace my old timetable</label>':''}<div class="ac"><button class="btn" data-a="cancel">Cancel</button><button class="btn pri" data-a="commit">Save</button></div></div></div>`}
+
+const gk=()=>{try{return localStorage.getItem('hazri_gk')||''}catch(e){return ''}};
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone,isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+let lsk='',lp=null,ip=null;
+function keycard(){const k=gk();return `<section class="up"><h2>Gemini API key</h2><p class="mu">Screenshot reading uses Google Gemini. Get a free key in about a minute. It is saved only in this browser.</p><div class="ac" style="margin:12px 0 0"><button class="btn pri pulse" data-a="tutor">See how to get a key</button><a class="btn" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Open AI Studio</a></div><div class="row" style="grid-template-columns:1fr auto"><input type="password" id="gk" placeholder="${k?'Key saved. Paste to replace':'Paste key here'}" autocomplete="off"><button class="btn sm" data-a="gks">Save</button></div>${k?'<button class="btn sm bad" data-a="gkx">Remove key</button>':''}</section>`}
+function instcard(){if(standalone())return '';return `<section class="up"><h2>Add to home screen</h2><p class="mu">${ip?'Install Hazri like an app and open it from your home screen.':isIOS?'Tap the Share button, then Add to Home Screen.':'Open the browser menu and tap Install app or Add to Home screen.'}</p>${ip?'<div class="ac"><button class="btn pri" data-a="inst">Install Hazri</button></div>':''}</section>`}
+function cnt(){const b=document.querySelector('.rw b');if(!b)return;const t=parseInt(b.textContent);if(isNaN(t)){lp=null;return}const f=lp==null?0:lp;lp=t;if(f==t||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const arc=b.parentNode.querySelector('.arc'),c=arc?parseFloat(arc.getAttribute('stroke-dasharray')):0,fin=arc?arc.getAttribute('stroke-dashoffset'):0,anim=arc&&!$('#main').classList.contains('enter')&&!$('#app').classList.contains('first'),t0=performance.now();
+ (function s(n){const p=Math.min(1,(n-t0)/700),e=1-Math.pow(1-p,3),v=f+(t-f)*e;b.textContent=Math.round(v)+'%';if(anim)arc.setAttribute('stroke-dashoffset',p<1?c*(1-v/100):fin);if(p<1)requestAnimationFrame(s)})(t0)}
+// ---- Google sign-in + Classroom ----
+const CLIENT_ID=String(window.HAZRI_CLIENT_ID||'').trim();
+const SC=['openid','email','profile','https://www.googleapis.com/auth/classroom.courses.readonly','https://www.googleapis.com/auth/classroom.coursework.me.readonly','https://www.googleapis.com/auth/classroom.student-submissions.me.readonly','https://www.googleapis.com/auth/classroom.announcements.readonly','https://www.googleapis.com/auth/classroom.courseworkmaterials.readonly'].join(' ');
+let tut=false,tp=0,tmr=0,accsh=false,CR=null,crFor=null,crBusy=false,crErr='',crf='todo',crc='',TK={};
+try{TK=JSON.parse(sessionStorage.getItem('hazri_tk')||'{}')}catch(e){}
+const saveTK=()=>{try{sessionStorage.setItem('hazri_tk',JSON.stringify(TK))}catch(e){}},acc=()=>AC.list.find(a=>a.id==AC.cur),tokOK=e=>TK[e]&&TK[e].x>Date.now()+60000;
+const safe=u=>/^https:\/\/classroom\.google\.com\//.test(u||'')?u:'';
+const GER={noid:'Google sign-in is not set up yet.',gsi:'Google sign-in could not load. Check your internet.',popup_failed_to_open:'The sign-in popup was blocked. Allow popups and try again.',popup_closed:'Sign-in was cancelled.',access_denied:'Permission was not given. Your school may not allow this app.',denied:'Sign-in failed. Try again.',auth:'Session expired. Tap Sync to sign in again.',forbidden:'Classroom did not allow access. Sign in again and tick every permission.',rate:'Too many requests. Try again in a while.'};
+const emsg=c=>GER[c]||'Something went wrong. Please try again.';
+const USVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';
+function hdr(){const b=$('#ab'),a=acc();if(b)b.innerHTML=a?'<b style="color:var(--brand)">'+esc((a.name||a.id)[0].toUpperCase())+'</b>':USVG}
+function gtok(email,pick){return new Promise((res,rej)=>{
+ if(!CLIENT_ID)return rej({code:'noid'});
+ if(!window.google||!google.accounts||!google.accounts.oauth2)return rej({code:'gsi'});
+ try{google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SC,hint:email||undefined,prompt:pick===true?'select_account':(pick||''),
+  callback:r=>r&&r.access_token?res(r):rej({code:(r&&r.error)||'denied'}),
+  error_callback:e=>rej({code:(e&&e.type)||'popup'})}).requestAccessToken()}catch(e){rej({code:'gsi'})}})}
+const setTK=(id,r)=>{TK[id]={t:r.access_token,x:Date.now()+(+r.expires_in||3600)*1000};saveTK()};
+async function signIn(){try{const r=await gtok('',true);
+ if(!String(r.scope||'').includes('classroom.courses.readonly'))toast('Classroom permission was not given. Sign in again and tick all boxes.');
+ const u=await(await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+r.access_token}})).json();if(!u.email)throw{code:'denied'};
+ const id=u.email.toLowerCase();
+ if(!AC.list.length&&!ldS(id)){const g=ldS('');if(g&&((g.slots||[]).length||(g.subjects||[]).length||Object.keys(g.rec||{}).length))try{localStorage.setItem(dk(id),JSON.stringify(g))}catch(e){}}
+ const o=AC.list.find(a=>a.id==id);if(o)o.name=u.name||o.name;else AC.list.push({id,name:u.name||id});
+ setTK(id,r);switchTo(id,true)}catch(e){toast(emsg(e&&e.code))}}
+function switchTo(id,fresh){const th=S.theme;AC.cur=id||'';saveAC();S={subjects:[],slots:[],rec:{},theme:''};Object.assign(S,ldS(AC.cur)||{});if(th)S.theme=th;apply();save();
+ CR=null;crFor=null;crBusy=false;crErr='';crc='';crf='todo';accsh=false;draft=null;det=null;xd=null;dt=new Date();if(fresh)V='room';render();if(V=='room')autoSync()}
+function signOut(id){const t=TK[id];if(t&&window.google&&google.accounts)try{google.accounts.oauth2.revoke(t.t,()=>{})}catch(e){}
+ delete TK[id];saveTK();try{localStorage.removeItem('hazri_cr:'+id)}catch(e){}AC.list=AC.list.filter(a=>a.id!=id);saveAC();
+ if(AC.cur==id)switchTo('');else render();toast('Signed out. Attendance stays on this device.')}
+async function api(path,tok){const r=await fetch('https://classroom.googleapis.com/v1/'+path,{headers:{Authorization:'Bearer '+tok}});
+ if(r.status==401)throw{code:'auth'};if(r.status==403){let m='';try{m=((await r.json()).error||{}).message||''}catch(e){}throw{code:'forbidden',detail:m.slice(0,160)}}if(r.status==429)throw{code:'rate'};if(!r.ok)throw{code:'http'+r.status};return r.json()}
+async function pages(path,key,tok){let out=[],pt='';do{const j=await api(path+(path.includes('?')?'&':'?')+'pageSize=100'+(pt?'&pageToken='+encodeURIComponent(pt):''),tok);out=out.concat(j[key]||[]);pt=j.nextPageToken||''}while(pt&&out.length<2000);return out}
+const dueOf=x=>{const d=x.dueDate;if(!d||!d.year)return null;const t=x.dueTime;return t?Date.UTC(d.year,d.month-1,d.day,t.hours||0,t.minutes||0):new Date(d.year,d.month-1,d.day,23,59).getTime()};
+const cwS=w=>w.st=='RETURNED'||w.st=='TURNED_IN'?'done':(w.due&&w.due<Date.now()?'miss':'todo');
+function loadCR(){if(crFor===AC.cur)return;crFor=AC.cur;CR=null;try{CR=JSON.parse(localStorage.getItem('hazri_cr:'+AC.cur)||'null')}catch(e){}}
+function autoSync(){const a=acc();if(!a||crBusy||!CLIENT_ID)return;loadCR();if(tokOK(a.id)&&(!CR||!CR.mats||Date.now()-CR.t>600000))sync()}
+async function sync(){const a=acc();if(!a||crBusy)return;crBusy=true;crErr='';render();
+ try{if(!tokOK(a.id))setTK(a.id,await gtok(a.id,false));
+  const tok=TK[a.id].t,cs=await pages('courses?studentId=me&courseStates=ACTIVE','courses',tok),work=[],ann=[],mats=[];let bad=0,matBad=0,lastE=null;
+  const courses=cs.map((c,i)=>({id:c.id,name:c.name||'Course',c:COL[i%8]}));
+  await Promise.all(courses.map(async c=>{
+   const[w,s,n,m]=await Promise.allSettled([pages('courses/'+c.id+'/courseWork','courseWork',tok),pages('courses/'+c.id+'/courseWork/-/studentSubmissions?userId=me','studentSubmissions',tok),api('courses/'+c.id+'/announcements?pageSize=15',tok),pages('courses/'+c.id+'/courseWorkMaterials','courseWorkMaterial',tok)]);
+   if(w.status=='fulfilled'){const sm={};(s.status=='fulfilled'?s.value:[]).forEach(x=>sm[x.courseWorkId]=x);
+    w.value.forEach(x=>{if(x.workType=='MATERIAL')return;const q=sm[x.id]||{};work.push({id:c.id+'|'+x.id,cid:c.id,title:x.title||'Untitled',desc:x.description||'',at:atts(x),due:dueOf(x),link:x.alternateLink||'',st:q.state||'',late:!!q.late,gr:q.assignedGrade,max:x.maxPoints})})}
+   else{if(w.reason&&w.reason.code=='auth')throw w.reason;bad++;lastE=w.reason}
+   if(n.status=='fulfilled')(n.value.announcements||[]).forEach(x=>ann.push({id:x.id,cid:c.id,at:atts(x),text:x.text||'',time:x.updateTime||x.creationTime||'',link:x.alternateLink||''}))
+   if(m.status=='fulfilled')m.value.forEach(x=>mats.push({id:c.id+'|'+x.id,cid:c.id,title:x.title||'Material',desc:x.description||'',at:atts(x),time:x.updateTime||x.creationTime||'',link:x.alternateLink||''}));else matBad++}));
+  if(courses.length&&bad==courses.length)throw lastE||{code:'forbidden'};
+  const data={t:Date.now(),courses,work,ann,mats,nomat:courses.length>0&&matBad==courses.length};try{localStorage.setItem('hazri_cr:'+a.id,JSON.stringify(data))}catch(e){}if(AC.cur==a.id){CR=data;crFor=a.id}
+ }catch(e){if(AC.cur==a.id)crErr=emsg(e&&e.code)+(e&&e.detail?' ('+e.detail+')':'');if(e&&e.code=='auth'){delete TK[a.id];saveTK()}}
+ crBusy=false;if(AC.cur==a.id)render()}
+const dtx=t=>{if(!t)return 'No due date';const d=new Date(t),h=d.getHours();return D[d.getDay()]+', '+d.getDate()+' '+MON[d.getMonth()]+', '+((h%12)||12)+':'+pad(d.getMinutes())+' '+(h<12?'AM':'PM')};
+const rel=t=>{const h=(t-Date.now())/36e5;if(h<0){const d=Math.floor(-h/24);return d<1?'overdue':d+(d>1?' days':' day')+' late'}if(h<24)return 'due in '+Math.max(1,Math.round(h))+' h';const d=Math.round(h/24);return 'due in '+d+(d>1?' days':' day')};
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<2880?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
+const safeU=u=>/^https:\/\//i.test(u||'')?u:'';
+const attOf=m=>{const d=m&&m.driveFile&&m.driveFile.driveFile,y=m&&m.youtubeVideo,l=m&&m.link,f=m&&m.form;return d?{k:'File',t:d.title,u:d.alternateLink}:y?{k:'Video',t:y.title,u:y.alternateLink}:l?{k:'Link',t:l.title||l.url,u:l.url}:f?{k:'Form',t:f.title,u:f.formUrl}:null};
+const atts=x=>(x.materials||[]).map(attOf).filter(Boolean);
+const attH=L=>(L||[]).filter(a=>safeU(a.u)).map(a=>`<a class="att" href="${esc(safeU(a.u))}" target="_blank" rel="noopener noreferrer"><i class="ak k-${esc(a.k)}">${esc(a.k)}</i><span>${esc(a.t||'Attachment')}</span></a>`).join('');
+const fdt=t=>{const d=new Date(t);return isNaN(d)?'':d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()};
+const grp=w=>{if(!w.due)return 'No due date';const d0=new Date();d0.setHours(0,0,0,0);const dd=Math.floor((w.due-d0.getTime())/864e5);return dd<=0?'Today':dd==1?'Tomorrow':dd<7?'This week':'Later'};
+async function regrant(){const a=acc();if(!a)return;try{setTK(a.id,await gtok(a.id,'consent'));sync()}catch(e){toast(emsg(e&&e.code))}}
+function room(){
+ if(!CLIENT_ID)return '<div class="empty"><h2>Classroom is not set up</h2><p class="mu">The app owner needs to add a Google Client ID in config.js. Then sign-in will work here.</p></div>';
+ const a=acc();
+ if(!a)return '<div class="empty"><h2>Connect Google Classroom</h2><p class="mu">Sign in with your Google account to see assignments, due dates, materials and announcements.</p><button class="btn pri" data-a="signin">Sign in with Google</button></div>';
+ loadCR();
+ const syn=`<button class="syn${crBusy?' busy':''}" data-a="sync" aria-label="Sync"${crBusy?' disabled':''}><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></button>`;
+ const er=crErr?`<div class="note bad"><span>${esc(crErr)}</span></div>`:'';
+ const head=(pc,tot,sub)=>`<section class="crh"><div class="crr">${ring(tot?pc:0,84,10,'#fff','rgba(255,255,255,.25)')}<b>${tot?pc+'%':'–'}</b></div><div class="crt"><h2>${esc(a.name||a.id)}</h2><p>${esc(a.id)}</p><p>${sub}</p></div>${syn}</section>`;
+ if(!CR)return head(0,0,crBusy?'Loading your classes...':'Tap sync to load')+er+(crBusy?'<div class="lst"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>':'<div class="empty"><h2>No data yet</h2><p class="mu">Tap the sync button.</p></div>');
+ const fl=L=>crc?(L||[]).filter(x=>x.cid==crc):(L||[]);
+ const W={todo:[],miss:[],done:[]};fl(CR.work).forEach(w=>W[cwS(w)].push(w));
+ W.todo.sort((x,y)=>(x.due||9e15)-(y.due||9e15));W.miss.sort((x,y)=>y.due-x.due);W.done.sort((x,y)=>(y.due||0)-(x.due||0));
+ const byT=(x,y)=>String(y.time).localeCompare(String(x.time)),MA=fl(CR.mats).sort(byT),NA=fl(CR.ann).sort(byT);
+ const cn=id=>CR.courses.find(c=>c.id==id)||{name:'Course',c:'#888'};
+ let n=0;const I=()=>'--i:'+(n++);
+ const chip=c=>`<span class="cc"><i style="background:${c.c}"></i><span>${esc(c.name)}</span></span>`;
+ const ol=l=>safe(l)?`<a class="ol" href="${esc(safe(l))}" target="_blank" rel="noopener">Open in Classroom</a>`:'';
+ const E=(t,x)=>`<div class="empty"><h2>${t}</h2><p class="mu">${x}</p></div>`;
+ const wcard=w=>{const c=cn(w.cid),k=cwS(w),b=w.st=='RETURNED'?'Returned'+(w.gr!=null&&w.max?' '+w.gr+'/'+w.max:''):w.st=='TURNED_IN'?'Turned in'+(w.late?' late':''):k=='miss'?'Missing':'Assigned',h=w.due?(w.due-Date.now())/36e5:99,cls=k=='done'||!w.due?'':h<0?' bad':h<24?' warn':'',ds=(w.desc||'').trim(),at=attH(w.at);
+  return `<article class="cw" style="--c:${c.c};${I()}"><div class="top2">${chip(c)}<span class="tag ${k}">${esc(b)}</span></div><h3>${esc(w.title)}</h3><span class="dp${cls}">${dtx(w.due)}${w.due&&k!='done'?' · '+rel(w.due):''}</span>${ds||at?`<details class="dt"><summary>Details</summary>${ds?`<p class="an">${esc(ds.slice(0,800))}${ds.length>800?'...':''}</p>`:''}${at?`<div class="ats">${at}</div>`:''}</details>`:''}${ol(w.link)}</article>`};
+ const mcard=x=>{const c=cn(x.cid),ds=(x.desc||'').trim(),at=attH(x.at);return `<article class="cw" style="--c:${c.c};${I()}"><div class="top2">${chip(c)}<span class="tag">${fdt(x.time)}</span></div><h3>${esc(x.title)}</h3>${ds?`<p class="an">${esc(ds.slice(0,300))}${ds.length>300?'...':''}</p>`:''}${at?`<div class="ats">${at}</div>`:''}${ol(x.link)}</article>`};
+ const ncard=x=>{const c=cn(x.cid),tx=(x.text||'').trim()||'(No text)',at=attH(x.at);return `<article class="cw" style="--c:${c.c};${I()}"><div class="top2">${chip(c)}<span class="tag">${fdt(x.time)}</span></div><p class="an" style="margin-top:8px">${esc(tx.slice(0,400))}${tx.length>400?'...':''}</p>${at?`<div class="ats">${at}</div>`:''}${ol(x.link)}</article>`};
+ let body='';
+ if(crf=='todo'){let last='';body=W.todo.length?W.todo.map(w=>{const g=grp(w),h=g!=last?(last=g,`<h4 class="gh">${g}</h4>`):'';return h+wcard(w)}).join(''):E('All caught up','No pending work right now.')}
+ else if(crf=='miss'){body=W.miss.length?W.miss.map(w=>wcard(w)).join(''):E('Nothing missing','You have no overdue work.')}
+ else if(crf=='done'){body=W.done.length?W.done.map(w=>wcard(w)).join(''):E('Nothing here yet','Turned in work will show up here.')}
+ else if(crf=='mats'){body=(CR.nomat?'<div class="note"><span>Materials need one more permission.</span><button class="btn sm" data-a="rg">Allow</button></div>':'')+(MA.length?MA.slice(0,60).map(x=>mcard(x)).join(''):(CR.nomat?'':E('No materials','Posted class materials will show up here.')))}
+ else{body=NA.length?NA.slice(0,40).map(x=>ncard(x)).join(''):E('No announcements','Nothing posted yet.')}
+ const tot=W.todo.length+W.miss.length+W.done.length,pc=tot?Math.round(W.done.length/tot*100):0,soon=W.todo.filter(w=>w.due&&w.due-Date.now()<7*864e5).length;
+ const tabs=[['todo','To do',W.todo.length],['miss','Missing',W.miss.length],['done','Done',W.done.length],['mats','Materials',MA.length],['news','News',NA.length]];
+ const nc=CR.courses.length;
+ return head(pc,tot,nc+(nc==1?' course':' courses')+' · updated '+ago(CR.t))+er
+ +`<div class="stx"><button class="sx" data-a="crf" data-v="todo"><b>${W.todo.length}</b><span>To do</span></button><button class="sx" data-a="crf" data-v="todo"><b>${soon}</b><span>Due in 7 days</span></button><button class="sx${W.miss.length?' r':''}" data-a="crf" data-v="miss"><b>${W.miss.length}</b><span>Missing</span></button></div>`
+ +`<div class="pls">${tabs.map(([k,l,c])=>`<button class="pl${crf==k?' on':''}" data-a="crf" data-v="${k}">${l}<em>${c}</em></button>`).join('')}</div>`
+ +(nc>1?`<div class="pls cch"><button class="pl${crc?'':' on'}" data-a="crc" data-v="">All</button>${CR.courses.map(c=>`<button class="pl${crc==c.id?' on':''}" data-a="crc" data-v="${esc(c.id)}"><i style="width:9px;height:9px;border-radius:50%;background:${c.c};flex:none"></i><span>${esc(c.name)}</span></button>`).join('')}</div>`:'')
+ +`<div class="lst">${body}</div>`}
+const TS=[
+ {t:'Open Google AI Studio',d:'Tap the button below, or type aistudio.google.com/apikey in your browser.'},
+ {t:'Sign in with Google',d:'Use any Google account. A normal Gmail works fine.'},
+ {t:'Create an API key',d:'Tap Create API key, then choose to create it in a new project.'},
+ {t:'Copy your key',d:'Tap Copy. The key starts with AIza. Keep it private and do not share it.'},
+ {t:'Paste it in Hazri',d:'Come back to Hazri, paste the key in the box and tap Save. You are done!'}];
+const FR='<rect class="f-sf s-ln" x="14" y="10" width="292" height="170" rx="14"/><circle cx="30" cy="26" r="4" fill="#FF6B6B"/><circle cx="44" cy="26" r="4" fill="#FFC145"/><circle cx="58" cy="26" r="4" fill="#3DDC97"/><rect class="f-bg" x="72" y="18" width="222" height="16" rx="8"/><text class="f-mut" x="82" y="29.5" font-size="9" font-family="ui-monospace,Menlo,monospace">aistudio.google.com/apikey</text>';
+const CUR=(sx,sy,ex,ey)=>`<g class="cur" style="--sx:${sx}px;--sy:${sy}px;--ex:${ex}px;--ey:${ey}px"><path d="M0 0V16L4.2 12.2L7 18.5L9.6 17.4L6.9 11.2H12.4Z" fill="#12152B" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></g>`;
+const RP=(x,y,d)=>`<circle class="rp" cx="${x}" cy="${y}" r="20" style="animation-delay:${d}s"/>`;
+const sv=b=>`<svg class="sv" viewBox="0 0 320 190" role="img" aria-hidden="true">${FR}${b}</svg>`;
+const SCN=[
+ ()=>sv(`<rect class="f-bg rv" x="80" y="19" width="212" height="14"/><g class="fi" style="--d:1.9s"><text class="f-ink" x="160" y="84" text-anchor="middle" font-size="17" font-weight="800">Google AI Studio</text><text class="f-mut" x="160" y="102" text-anchor="middle" font-size="9">Build with Gemini. Free to start.</text><rect class="f-br pu" x="112" y="118" width="96" height="28" rx="14"/><text class="f-onc" x="160" y="136" text-anchor="middle" font-size="10" font-weight="700">Get API key</text></g>`),
+ ()=>sv(`<g class="fi"><rect class="f-bg s-ln" x="86" y="46" width="148" height="126" rx="12"/><text class="f-ink" x="160" y="68" text-anchor="middle" font-size="10" font-weight="700">Choose an account</text><rect class="f-sf s-ln hl" x="98" y="80" width="124" height="32" rx="9"/><circle class="f-br" cx="115" cy="96" r="9"/><rect class="f-ln" x="131" y="90" width="64" height="6" rx="3"/><rect class="f-ln" x="131" y="100" width="46" height="5" rx="2.5"/><rect class="f-sf s-ln" x="98" y="120" width="124" height="32" rx="9"/><circle class="f-ok" cx="115" cy="136" r="9"/><rect class="f-ln" x="131" y="130" width="56" height="6" rx="3"/><rect class="f-ln" x="131" y="140" width="40" height="5" rx="2.5"/></g>${RP(150,92,1.9)}${CUR(284,176,150,92)}`),
+ ()=>sv(`<g class="fi"><text class="f-ink" x="34" y="62" font-size="12" font-weight="800">API keys</text><rect class="f-br" x="176" y="46" width="110" height="26" rx="13"/><text class="f-onc" x="231" y="63" text-anchor="middle" font-size="10" font-weight="700">+ Create API key</text><rect class="f-bg" x="34" y="90" width="252" height="22" rx="8"/><rect class="f-bg" x="34" y="118" width="252" height="22" rx="8"/><rect class="f-bg" x="34" y="146" width="252" height="22" rx="8"/></g>${RP(214,56,1.9)}<g class="fi" style="--d:2.5s"><rect class="dim" x="14" y="10" width="292" height="170" rx="14"/><rect class="f-sf s-ln" x="72" y="64" width="176" height="86" rx="12"/><text class="f-ink" x="160" y="88" text-anchor="middle" font-size="10" font-weight="700">Create key in new project</text><rect class="f-br pu" x="108" y="108" width="104" height="26" rx="13"/><text class="f-onc" x="160" y="125" text-anchor="middle" font-size="10" font-weight="700">Create</text></g>${CUR(284,176,214,56)}`),
+ ()=>sv(`<g class="fi"><text class="f-ink" x="34" y="62" font-size="12" font-weight="800">Your API key</text><rect class="f-bg s-ln" x="34" y="74" width="252" height="36" rx="10"/><text class="f-ink" x="46" y="96" font-size="10.5" font-family="ui-monospace,Menlo,monospace">AIzaSy••••••••••••••••••</text><rect class="f-br" x="232" y="81" width="46" height="22" rx="8"/><text class="f-onc" x="255" y="96" text-anchor="middle" font-size="9" font-weight="700">Copy</text></g><g class="fi" style="--d:2.2s"><rect class="f-ok" x="232" y="81" width="46" height="22" rx="8"/><text class="f-onc" x="255" y="96" text-anchor="middle" font-size="9" font-weight="700">Copied</text></g><g class="fi" style="--d:2.7s"><rect class="f-ln" x="34" y="126" width="252" height="34" rx="10" style="opacity:.6"/><text class="f-mut" x="46" y="147" font-size="9.5">Keep it private. Do not share this key.</text></g>${RP(246,84,1.9)}${CUR(284,176,246,84)}`),
+ ()=>sv(`<rect class="f-bg s-ln" x="34" y="48" width="252" height="120" rx="14"/><text class="f-ink" x="48" y="72" font-size="11" font-weight="800">Gemini API key</text><rect class="f-sf s-ln" x="48" y="82" width="156" height="28" rx="8"/><text class="f-ink" x="58" y="101" font-size="12">••••••••••••••••</text><rect class="f-sf rv" x="54" y="86" width="146" height="20" style="animation-delay:.5s;animation-duration:1.3s"/><rect class="f-br" x="214" y="82" width="60" height="28" rx="8"/><text class="f-onc" x="244" y="100" text-anchor="middle" font-size="10" font-weight="700">Save</text><g class="fi" style="--d:2.6s"><rect class="f-ok pu" x="48" y="126" width="128" height="26" rx="13"/><text class="f-onc" x="112" y="143" text-anchor="middle" font-size="10" font-weight="700">Key saved ✓</text></g>${RP(240,92,2.1)}${CUR(284,176,240,92)}`)];
+function tutsheet(){const n=TS.length,x=TS[tp],last=tp==n-1;
+ return `<div class="sheet" data-a="close"><div role="dialog" aria-label="How to get a free API key"><h2>Get your free key</h2><p class="mu" style="margin:4px 0 12px">Free to start. Takes about a minute.</p><div class="tv">${SCN[tp]()}</div><div class="tbar"><i></i></div><div class="tdots">${TS.map((q,i)=>`<button class="td${i==tp?' on':''}" data-a="tgo" data-v="${i}" aria-label="Step ${i+1}"></button>`).join('')}</div><h3 class="tt">${tp+1}. ${esc(x.t)}</h3><p class="mu" style="margin:4px 0 0">${esc(x.d)}</p><a class="btn pri" style="display:block;margin-top:14px" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Open Google AI Studio</a><div class="ac"><button class="btn"${tp?'':' disabled'} data-a="tgo" data-v="p">Back</button>${last?'<button class="btn" data-a="close">Done</button>':'<button class="btn" data-a="tgo" data-v="n">Next</button>'}</div></div></div>`}
+function tutDraw(){if(!tut)return;const h=$('#sh');h.innerHTML=sheet();const f=h.firstElementChild;if(f)f.classList.add('still')}
+function tutPlay(){clearInterval(tmr);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;tmr=setInterval(()=>{if(!tut){clearInterval(tmr);return}tp=(tp+1)%TS.length;tutDraw()},5200)}
+function accsheet(){return `<div class="sheet" data-a="close"><div role="dialog" aria-label="Accounts"><h2>Accounts</h2><p class="mu">Each account keeps its own attendance on this device.</p>
+ <div class="ar"><span class="av" style="background:var(--mut)">?</span><div style="flex:1;min-width:0"><b>Without sign-in</b><p class="mu" style="margin:0">Guest data on this device</p></div>${AC.cur?'<button class="btn sm" data-a="sw" data-e="">Switch</button>':'<span class="tag done">Active</span>'}</div>
+ ${AC.list.map(a=>`<div class="ar"><span class="av">${esc((a.name||a.id)[0].toUpperCase())}</span><div style="flex:1;min-width:0"><b>${esc(a.name||a.id)}</b><p class="mu" style="margin:0;overflow:hidden;text-overflow:ellipsis">${esc(a.id)}</p></div>${a.id==AC.cur?'<span class="tag done">Active</span>':`<button class="btn sm" data-a="sw" data-e="${esc(a.id)}">Switch</button>`}<button class="btn sm" data-a="so" data-e="${esc(a.id)}">Sign out</button></div>`).join('')}
+ ${CLIENT_ID?`<div class="ac"><button class="btn pri" data-a="signin">${AC.list.length?'Add another account':'Sign in with Google'}</button></div>`:'<p class="bad">Google sign-in is not set up yet (config.js).</p>'}<div class="ac"><button class="btn" data-a="close">Done</button></div></div></div>`}
+function render(){$('#app').className=first?'first':'';const ek=V+'|'+ymd(dt)+'|'+cm.getMonth(),en=ek!=lk;lk=ek;$('#main').className='v-'+V+(en?' enter':'');$('#main').innerHTML=({today,cal,subj,room,plan})[V]();$('#sh').innerHTML=sheet();{const sk=xd?'x':det?'d':tut?'t':accsh?'a':draft?(draft.src||'m'):'',sw=$('#sh .sheet');if(sw&&sk==lsk)sw.classList.add('still');lsk=sk}
+ document.querySelectorAll('nav button').forEach(b=>b.dataset.v==V?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));first=false;lm='';cnt();hdr()}
+
+const PROMPT='Ye ek college ya school timetable ka screenshot hai. Har class ko ek JSON array item banao: {"day":"Mon","start":"09:00","end":"10:00","subject":"ICT 119","teacher":"Dr Sharma","room":"NBLT 101","group":""}. day sirf Mon, Tue, Wed, Thu, Fri, Sat ya Sun. Time 24-hour HH:MM. Agar end time ya room likha nahi hai to khali string do. Lunch aur break skip karo. Subject ka naam waisa hi rakho jaisa likha hai. Kuch guess mat karo. Extra rules: (1) subject is the course code such as ICT 119, keeping any T or P suffix as written. (2) teacher is the faculty name as written. (3) group is the short lab group code such as GPA, GPB, GPC or GPD taken from labels like ECE_I_SEC1_GPA; use an empty string when the class is for the whole section. (4) A cell that stretches across several time columns is ONE class: start at its first column and end at its last column. (5) Several stacked cells in the same time block are separate classes, so output each one. (6) Afternoon columns such as 1.30 or 3.30 mean 13:30 and 15:30; times from 8 to 11 are morning. (7) Skip empty cells and the title. Return only the JSON array.';
+const MSG={not_granted:'Claude was not allowed to read the image. You can add classes manually.',rate_limited:'Limit reached for now. Try again in a while.',image_rejected:'Could not read this image. Try another screenshot.',invalid_json:'Could not understand the timetable. Try a clearer screenshot.',empty:'No classes found in this image. Try a clearer screenshot.',refused:'Could not extract classes from this image.',bad_key:'Gemini did not accept the key or the request. Check your API key in Timetable.',network:'No internet or the request was blocked. Try again.'};
+async function shrink(f){try{const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(x=>r(x||f),'image/jpeg',.88))}catch(e){return f}}
+const GM='gemini-flash-latest';
+async function gem(blob,signal){
+ const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
+ let r;try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+GM+':generateContent',{method:'POST',signal,headers:{'Content-Type':'application/json','x-goog-api-key':gk()},body:JSON.stringify({contents:[{parts:[{text:PROMPT},{inline_data:{mime_type:blob.type||'image/jpeg',data:b64}}]}],generationConfig:{temperature:0,responseMimeType:'application/json'}})})}
+ catch(e){throw e&&e.name=='AbortError'?{code:'cancelled'}:{code:'network'}}
+ if(r.status==429)throw{code:'rate_limited'};if(r.status==400||r.status==401||r.status==403)throw{code:'bad_key'};if(!r.ok)throw{code:'image_rejected'};
+ const j=await r.json(),t=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('');
+ try{return JSON.parse(t.replace(/^\s*```(?:json)?/i,'').replace(/```\s*$/,'').trim())}catch(e){throw{code:'invalid_json'}}}
+async function parse(f){if(busy)return;const viaC=!!(sample&&lim&&lim.images);if(!viaC&&!gk())return toast('Add your Gemini API key first.');busy=true;ctl=new AbortController();
+ $('#ov').innerHTML='<div class="ov"><div><div class="spin"></div><h3>Reading your timetable</h3><p class="mu">This can take 10 to 60 seconds.</p><button class="btn" data-a="stop">Stop</button></div></div>';
+ try{const img=await shrink(f),rows=viaC?await sample.json(PROMPT,{images:[img],modelTier:'default',signal:ctl.signal}):await gem(img,ctl.signal);
+  const list=(Array.isArray(rows)?rows:(rows&&rows.classes)||[]).map(norm).filter(r=>r.subject);if(!list.length)throw{code:'empty'};draft={src:'ai',rows:list,mine:'',groups:[...new Set(list.map(r=>r.grp).filter(Boolean))].sort()}}
+ catch(e){if(e.code!='cancelled')toast(MSG[e.code]||'Something went wrong. Please try again.')}
+ busy=false;$('#ov').innerHTML='';render()}
+function commit(){const rows=draft.rows.filter(r=>r.subject.trim()&&r.start&&(!draft.mine||!r.grp||r.grp==draft.mine));if(!rows.length)return toast('Each class needs a subject and a start time.');
+ const rp=$('#rep');if(rp&&rp.checked)S.slots=[];
+ rows.forEach(r=>{let u=S.subjects.find(x=>x.name.toLowerCase()==r.subject.trim().toLowerCase());if(!u){u={id:uid(),name:r.subject.trim(),c:COL[S.subjects.length%8],t:75};S.subjects.push(u)}S.slots.push({id:uid(),day:+r.day,start:r.start,end:r.end,room:(r.room||'').trim(),teacher:(r.teacher||'').trim(),grp:(r.grp||'').trim().toUpperCase(),sub:u.id})});
+ save();draft=null;render();toast(rows.length+(rows.length>1?' classes':' class')+' saved.')}
+async function exp(){const L=['Date,Subject,Status'];Object.keys(S.rec).sort().forEach(k=>{const r=S.rec[k];L.push(k.split('|')[0]+',"'+sub(r.u).name.replace(/"/g,'""')+'",'+ST[r.s])});
+ try{if(dl)await dl.save({filename:'hazri-attendance.csv',data:L.join('\n')});else{const u=URL.createObjectURL(new Blob([L.join('\n')],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download='hazri-attendance.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)}}catch(e){toast('The file was not saved.')}}
+function rs(){if(!rsf){rsf=1;render();setTimeout(()=>{rsf=0;V=='plan'&&!draft&&render()},4000)}else{S={subjects:[],slots:[],rec:{},theme:S.theme};save();rsf=0;render();toast('All data cleared.')}}
+function theme(){const cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');S.theme=cur=='dark'?'light':'dark';apply();save()}
+
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,d=el.dataset;if(a=='close'&&e.target!==el)return;
+ const A={tab(){V=d.v;render();scrollTo(0,0);if(V=='room')autoSync()},day(){dt=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()+ +d.v);render()},now(){dt=new Date();render()},
+ mk(){const key=d.k+'|'+d.s,sl=S.slots.concat(S.extras||[]).find(x=>x.id==d.s);if(S.rec[key]?.s==d.v)delete S.rec[key];else{S.rec[key]={s:d.v,u:sl.sub};lm=key;try{navigator.vibrate&&navigator.vibrate(14)}catch(e){}}save();render()},
+ hol(){const sl=slotsFor(dt),all=sl.every(x=>S.rec[d.k+'|'+x.id]?.s=='h');sl.forEach(x=>{const k=d.k+'|'+x.id;all?delete S.rec[k]:S.rec[k]={s:'h',u:x.sub}});save();render()},
+ mo(){cm=new Date(cm.getFullYear(),cm.getMonth()+ +d.v,1);render()},pick(){const[y,m,z]=d.d.split('-');dt=new Date(+y,m-1,+z);V='today';render();scrollTo(0,0)},
+ tg(){const u=sub(d.i);u.t=Math.max(50,Math.min(95,u.t+ +d.v));save();render()},new(){draft={src:'man',rows:[blank()]};render()},addrow(){draft.rows.push(blank());render()},
+ rm(){draft.rows.splice(+d.i,1);if(!draft.rows.length)draft=null;render()},cancel(){draft=null;render()},close(){draft=null;det=null;xd=null;accsh=false;tut=false;clearInterval(tmr);render()},commit,
+ del(){S.slots=S.slots.filter(x=>x.id!=d.i);save();render()},sdet(){det=d.i;render()},xnew(){xd={subject:'',start:'',end:'',room:''};render()},xdel(){S.extras=(S.extras||[]).filter(x=>x.id!=d.i);for(const k in S.rec)if(k.endsWith('|'+d.i))delete S.rec[k];save();render()},xsave(){const n=(xd.subject||'').trim();if(!n||!xd.start)return toast('Add a subject and a start time.');let u=S.subjects.find(x=>x.name.toLowerCase()==n.toLowerCase());if(!u){u={id:uid(),name:n,c:COL[S.subjects.length%8],t:75};S.subjects.push(u)}(S.extras=S.extras||[]).push({id:uid(),date:ymd(dt),start:xd.start,end:xd.end,room:(xd.room||'').trim(),sub:u.id});save();xd=null;render();toast('Extra class added. Mark it below.')},hs(){const r=S.rec[d.k];if(!r)return;if(r.s==d.v)delete S.rec[d.k];else r.s=d.v;save();render()},exp,rs,theme,stop(){ctl&&ctl.abort()},acct(){accsh=true;render()},signin(){signIn()},sw(){switchTo(d.e)},so(){signOut(d.e)},sync(){sync()},crf(){crf=d.v;render()},crc(){crc=d.v;render()},rg(){regrant()},tutor(){tut=true;tp=0;render();tutPlay()},tgo(){const n=TS.length;tp=d.v=='n'?(tp+1)%n:d.v=='p'?(tp+n-1)%n:+d.v;tutDraw();tutPlay()},gks(){const v=($('#gk')||{}).value;if(!v||!v.trim())return toast('Paste your key first.');try{localStorage.setItem('hazri_gk',v.trim())}catch(e){}render();toast('Key saved on this device.')},gkx(){try{localStorage.removeItem('hazri_gk')}catch(e){}render();toast('Key removed.')},async inst(){if(ip){ip.prompt();try{await ip.userChoice}catch(e){}ip=null;$('#ib').hidden=true;render()}else toast(isIOS?'Tap Share, then Add to Home Screen.':'Use the browser menu, then Install app.')}};(A[a]||(()=>{}))()});
+document.addEventListener('input',e=>{const t=e.target,r=t.closest&&t.closest('.row');if(t.dataset.x&&xd)xd[t.dataset.x]=t.value;if(r&&t.dataset.f&&draft)draft.rows[+r.dataset.i][t.dataset.f]=t.value});
+document.addEventListener('change',e=>{if(e.target.dataset.bs&&det){const u=sub(det),f=e.target.dataset.bs;u[f]=Math.max(0,Math.floor(+e.target.value||0));if((u.b0||0)>(u.b1||0)){f=='b0'?u.b1=u.b0:u.b0=u.b1}save();render();return}if(e.target.id=='mg'&&draft){draft.mine=e.target.value;render();return}if(e.target.id=='f'&&e.target.files[0]){parse(e.target.files[0]);e.target.value=''}});
+
+render();
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('#ib').hidden=false;if(V=='plan'&&!draft&&!det&&!xd)render()});
+addEventListener('appinstalled',()=>{ip=null;$('#ib').hidden=true;toast('Hazri installed.')});
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+(async()=>{try{sample=await claude.use('sample');if(sample)lim=await sample.limits()}catch(e){}try{dl=await claude.use('downloads')}catch(e){}if(!draft&&!busy)render()})();
+</script>
+</body>
+</html>
