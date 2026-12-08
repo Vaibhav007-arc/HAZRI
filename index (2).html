@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OnTime</title>
+<meta name="claude:search" content="OnTime is a student attendance tracker. Upload a timetable screenshot or type classes in, mark each class present, absent or cancelled, and see subject-wise percentages, a bunk calculator, a month calendar and a weekly trend. Mobile-first with light and dark themes. Data stays in the browser.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<script src="config.js"></script><script src="https://accounts.google.com/gsi/client" async defer></script>
+<meta name="theme-color" content="#030616" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#EEF4FA" media="(prefers-color-scheme: light)">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="OnTime">
+<link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F2F4FA;--sf:#fff;--ink:#12152B;--mut:#5F6482;--ln:#E1E4F0;--brand:#4338E0;--hero:#3B32D6;--ok:#0A8A64;--bad:#D6303E;--onc:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0C0E1E;--sf:#161933;--ink:#ECEEFF;--mut:#9CA1C6;--ln:#262A50;--brand:#948DFF;--hero:#4A41E8;--ok:#2DD4A0;--bad:#FF7A84;--onc:#0C0E1E;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0C0E1E;--sf:#161933;--ink:#ECEEFF;--mut:#9CA1C6;--ln:#262A50;--brand:#948DFF;--hero:#4A41E8;--ok:#2DD4A0;--bad:#FF7A84;--onc:#0C0E1E;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 Figtree,system-ui,sans-serif;padding-bottom:104px}
+h1,h2,h3,.num{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif;margin:0;letter-spacing:-.02em}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+#app{max-width:600px;margin:0 auto;padding:12px 16px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.top h1{font-size:32px;font-weight:800}.top p{margin:0;color:var(--mut);font-size:14px}
+.ib{width:42px;height:42px;border-radius:14px;border:1px solid var(--ln);background:var(--sf);font-size:18px}
+.mu{color:var(--mut)}.bad{color:var(--bad)}
+.hero{background:var(--hero);color:#fff;border-radius:28px;padding:20px;display:flex;gap:18px;align-items:center;margin-bottom:18px}
+.hero h2{font-size:22px;font-weight:700}.hero p{margin:6px 0 0;font-size:15px}
+.rw{position:relative;flex:none;width:112px;height:112px}.rw b{position:absolute;inset:0;display:grid;place-items:center;font:800 32px "Bricolage Grotesque",sans-serif}
+@keyframes draw{from{stroke-dashoffset:var(--c)}}.first .arc{animation:draw 1.1s cubic-bezier(.2,.8,.2,1)}
+.dn{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.dn>div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.dn b{font:700 20px "Bricolage Grotesque",sans-serif}.dn>button{width:42px;height:42px;border-radius:14px;border:1px solid var(--ln);background:var(--sf);font-size:22px}
+.chip{border:0;background:var(--brand);color:var(--onc);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:600}
+.cls{position:relative;overflow:hidden;display:grid;grid-template-columns:64px 1fr;gap:6px 12px;background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:14px 14px 14px 20px;margin-bottom:10px}
+.cls::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--c)}.cls.hol{opacity:.6}.cls p{margin:0}
+.tm{display:flex;flex-direction:column}.tm b{font:700 17px "Bricolage Grotesque",sans-serif}.tm span{color:var(--mut);font-size:13px}.cls h3{font-size:19px;font-weight:700}
+.bt{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.bt button{padding:11px 4px;border-radius:12px;border:1.5px solid var(--ln);background:transparent;font-weight:600;font-size:14px;transition:transform .12s}.bt button:active{transform:scale(.94)}
+.bt .on{color:var(--onc);border-color:transparent}.bt .st{animation:stamp .3s cubic-bezier(.3,1.6,.5,1)}@keyframes stamp{from{transform:scale(1.25) rotate(-6deg)}}
+.b-p.on{background:var(--ok)}.b-a.on{background:var(--bad)}.b-c.on{background:var(--mut)}
+.tp{grid-column:1/-1;font-size:14px;color:var(--mut)}
+.btn{border:1px solid var(--ln);background:var(--sf);border-radius:14px;padding:12px 16px;font-weight:600;text-align:center;display:inline-block}.btn.pri{background:var(--brand);border-color:var(--brand);color:var(--onc)}.sm{padding:8px 12px;font-size:14px}
+.cm{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.cm h2{font-size:24px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.cal span{text-align:center;color:var(--mut);font-size:13px}
+.cd{aspect-ratio:1;border-radius:14px;border:1px solid var(--ln);background:var(--sf);position:relative;font-weight:600}.cd.td{border:2px solid var(--brand)}
+.cd s{position:absolute;bottom:6px;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:currentColor}
+.d-ok s{color:var(--ok)}.d-bad s{color:var(--bad)}.d-mu s{color:var(--mut)}.lg{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:13px;color:var(--mut)}
+.sb,.tr,.up{background:var(--sf);border:1px solid var(--ln);border-radius:20px;padding:16px;margin-bottom:12px}.up h2,.tr h3{font-size:22px}.up p{margin:6px 0 0}
+.sh{display:flex;justify-content:space-between;align-items:baseline}.sh h3{font-size:19px}.sh b{font:800 24px "Bricolage Grotesque",sans-serif}
+.bar{position:relative;height:12px;border-radius:99px;background:var(--bg);margin:10px 0}.bar i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--c)}.bar u{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink);border-radius:2px}
+.tg{display:flex;align-items:center;gap:10px;margin-top:8px}.tg button{width:34px;height:34px;border-radius:10px;border:1px solid var(--ln);background:var(--bg)}
+.bars{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;height:170px;margin-top:12px}.bars div{display:flex;flex-direction:column;text-align:center;font-size:12px}
+.bw{flex:1;display:flex;align-items:flex-end}.bw i{width:100%;border-radius:8px 8px 4px 4px;background:var(--ok)}.bw i.lo{background:var(--bad)}.bw i.nil{background:var(--ln)}.bars em{font-style:normal;color:var(--mut);font-size:11px}
+.pr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--ln)}.pr>div{flex:1;min-width:0}.pr p{margin:0}.dh{margin:20px 0 4px;font-size:18px}
+.ac{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.ac .btn{flex:1}.pr>.mini{display:flex;gap:6px;flex:none}.mini button{width:38px;height:36px;border-radius:10px;border:1.5px solid var(--ln);background:transparent;font-weight:700}.mini .on{color:var(--onc);border-color:transparent}.row label{display:block;font-size:14px}.row label input{margin-top:4px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--sf);border-top:1px solid var(--ln);padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));z-index:10}
+nav div{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:600px;margin:0 auto}
+nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;border-radius:14px;color:var(--mut);font-size:12px;font-weight:600}
+nav button[aria-current=page]{background:var(--bg);color:var(--brand)}nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sheet,.ov{position:fixed;inset:0;background:rgba(8,10,28,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet>div{background:var(--sf);width:100%;max-width:600px;max-height:90vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px))}.sheet h2{font-size:24px}
+.ov{align-items:center;padding:24px}.ov>div{background:var(--sf);border-radius:24px;padding:24px;max-width:340px;text-align:center}
+.spin{width:34px;height:34px;border:4px solid var(--ln);border-top-color:var(--brand);border-radius:50%;margin:0 auto 14px;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px;border:1px solid var(--ln);border-radius:16px;margin:10px 0}.s3{grid-column:1/-1}.s2{grid-column:span 2}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:10px;width:100%;min-width:0}
+.ck{display:flex;gap:10px;align-items:center;margin-top:12px}.ck input{width:auto}
+.empty{text-align:center;padding:36px 20px;border:2px dashed var(--ln);border-radius:24px}.empty h2{font-size:24px}.empty p{margin:8px 0 16px}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:14px;font-weight:600;transition:.25s;z-index:30;max-width:90vw;text-align:center}#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root{--cy:#00D4FF;--bg:#EEF4FA;--sf:#fff;--ink:#0A1226;--mut:#546079;--ln:#DCE5F0;--brand:#0079A8;--hero:#071A33;--cyd:rgba(0,121,168,.12);--onc:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#030616;--sf:#0B1226;--ink:#EEF3FF;--mut:#93A0BF;--ln:#1A2440;--brand:#00D4FF;--hero:#0B1E3F;--cyd:rgba(0,212,255,.14);--onc:#030616}}
+:root[data-theme=dark]{--bg:#030616;--sf:#0B1226;--ink:#EEF3FF;--mut:#93A0BF;--ln:#1A2440;--brand:#00D4FF;--hero:#0B1E3F;--cyd:rgba(0,212,255,.14);--onc:#030616}
+.lg2{display:flex;align-items:center;gap:12px}.lgo{width:42px;height:42px;flex:none}.top h1{font-size:26px}.top p{font:500 10.5px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.24em;text-transform:uppercase;color:var(--brand)}
+.brand{display:none;align-items:center;gap:12px;margin:0 6px 28px}.brand b{display:block;font:800 24px "Bricolage Grotesque",sans-serif}.brand small{font:500 10px ui-monospace,Menlo,monospace;letter-spacing:.24em;text-transform:uppercase;color:var(--brand)}
+.hero{border:1px solid rgba(0,212,255,.28);box-shadow:0 24px 60px -34px var(--cy)}.hero .arc{stroke:var(--cy)}.tm b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:-.02em}
+.cls,.sb,.cd,.btn,.ib{transition:transform .2s,border-color .2s,background .2s}.ib:active{transform:rotate(90deg) scale(.9)}
+@media(hover:hover){.cls:hover,.sb:hover{transform:translateY(-3px);border-color:var(--brand)}.cd:hover{transform:scale(1.08);border-color:var(--brand)}.btn:hover{border-color:var(--brand)}}
+nav{border-radius:22px 22px 0 0;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--sf) 86%,transparent)}nav button{transition:background .25s,color .25s}nav button[aria-current=page]{background:var(--cyd);color:var(--brand)}nav button[aria-current=page] svg{animation:bob .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bob{from{transform:translateY(5px) scale(.8)}}@keyframes rise{from{opacity:0;transform:translateY(18px)}}@keyframes grow{from{width:0}}@keyframes up{from{transform:scaleY(0)}}
+.enter>*{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}.enter>:nth-child(n+2){animation-delay:.06s}.enter>:nth-child(n+3){animation-delay:.12s}.enter>:nth-child(n+4){animation-delay:.18s}.enter>:nth-child(n+5){animation-delay:.24s}.enter>:nth-child(n+6){animation-delay:.3s}
+.enter .arc{animation:draw 1.1s cubic-bezier(.2,.8,.2,1)}.enter .bar i{animation:grow .9s .2s cubic-bezier(.2,.8,.2,1) both}.enter .bw i{transform-origin:bottom;animation:up .8s .2s cubic-bezier(.2,.8,.2,1) both}
+#spl{position:fixed;inset:0;z-index:50;display:grid;place-items:center;text-align:center;background:var(--bg);pointer-events:none;animation:splOut .5s 1.4s ease forwards}#spl b{display:block;margin-top:18px;font:800 34px "Bricolage Grotesque",sans-serif;letter-spacing:.06em;animation:rise .5s .7s both}#spl small{display:block;margin-top:6px;font:500 11px ui-monospace,Menlo,monospace;letter-spacing:.3em;text-transform:uppercase;color:var(--brand);animation:rise .5s .85s both}
+#spl .sq{transform-box:fill-box;transform-origin:center;animation:pop .6s cubic-bezier(.3,1.5,.5,1) both}#spl .ck{stroke-dasharray:1;stroke-dashoffset:1;animation:ckd .5s .45s ease forwards}
+@keyframes pop{from{transform:scale(.4);opacity:0}}@keyframes ckd{to{stroke-dashoffset:0}}@keyframes splOut{to{opacity:0;visibility:hidden}}
+@media(min-width:900px){body{padding-bottom:40px}#app{max-width:none;margin:0;padding:28px 40px 28px 288px}#main{max-width:1040px}.top{justify-content:flex-end}.top .lg2{display:none}
+nav{top:0;right:auto;width:248px;border:0;border-right:1px solid var(--ln);border-radius:0;padding:28px 16px;background:var(--sf);backdrop-filter:none}.brand{display:flex}nav div{display:flex;flex-direction:column;max-width:none;margin:0}nav button{flex-direction:row;justify-content:flex-start;gap:12px;padding:13px 14px;font-size:15px}
+.v-today{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);column-gap:32px;align-items:start}.v-today>*{grid-column:2}.v-today>.dn{grid-column:1/-1}.v-today>.hero{grid-column:1;grid-row:2/span 40;position:sticky;top:24px;flex-direction:column;text-align:center}
+.v-subj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.v-subj>.tr,.v-subj>.empty{grid-column:1/-1}.v-cal,.v-plan{max-width:720px}
+.sheet{align-items:center}.sheet>div{border-radius:24px;max-width:560px}#toast{bottom:28px}}
+@media(prefers-reduced-motion:reduce){#spl{display:none}}
+
+/* motion v2 */
+:root{--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.3,1.6,.5,1)}
+body{background-image:radial-gradient(70vmax 45vmax at 100% -10%,var(--cyd),transparent 60%),radial-gradient(60vmax 45vmax at -10% 110%,var(--cyd),transparent 60%);background-attachment:fixed}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--hero) 35%,color-mix(in srgb,var(--hero) 60%,#00D4FF));background-size:220% 220%;animation:flow 12s ease-in-out infinite}
+.hero>*{position:relative;z-index:1}
+.hero::after{content:"";position:absolute;top:-40%;bottom:-40%;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.16),transparent);transform:skewX(-20deg);animation:sheen 7s 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes flow{0%,100%{background-position:0 0}50%{background-position:100% 100%}}
+@keyframes sheen{to{left:140%}}
+.cls{transition:transform .25s var(--ease),border-color .25s,box-shadow .25s}
+.cls::before{transition:width .25s var(--ease)}
+@media(hover:hover){.cls:hover,.sb:hover{box-shadow:0 16px 32px -20px var(--brand)}.cls:hover::before{width:9px}}
+.btn:active{transform:scale(.96)}.cd:active{transform:scale(.9)}nav button:active{transform:scale(.9)}
+.b-p{--bc:var(--ok)}.b-a{--bc:var(--bad)}.b-c{--bc:var(--mut)}
+.bt .on{box-shadow:0 8px 20px -8px var(--bc)}
+@keyframes burst{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--bc) 55%,transparent)}to{box-shadow:0 0 0 16px transparent}}
+.bt .st{animation:stamp .32s var(--spring),burst .6s ease-out}
+.cd.td{animation:tdp 2.6s ease-in-out infinite}@keyframes tdp{50%{box-shadow:0 0 0 5px var(--cyd)}}
+.enter .cd{animation:pop .45s var(--spring) backwards}
+.enter .cd:nth-child(4n+1){animation-delay:.04s}.enter .cd:nth-child(4n+2){animation-delay:.08s}.enter .cd:nth-child(4n+3){animation-delay:.12s}.enter .cd:nth-child(4n){animation-delay:.16s}
+.cd s{animation:pop .4s .25s var(--spring) backwards}
+.enter>:nth-child(n+7){animation-delay:.36s}.enter>:nth-child(n+9){animation-delay:.42s}
+#toast{transition:opacity .25s,transform .5s var(--spring)}
+@keyframes fade{from{opacity:0}}@keyframes slideUp{from{transform:translateY(46px);opacity:0}}
+.sheet,.ov{animation:fade .25s ease both}.sheet>div,.ov>div{animation:slideUp .45s var(--spring) both}
+.sheet.still,.sheet.still>div{animation:none}
+#spl .sq{filter:drop-shadow(0 0 18px rgba(0,212,255,.55))}
+.up .row{margin:12px 0 6px}
+
+/* classroom + accounts */
+nav div{grid-template-columns:repeat(5,1fr)}
+a{color:var(--brand)}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 14px}
+.seg button{padding:10px 2px;border-radius:12px;border:1.5px solid var(--ln);background:transparent;font-weight:600;font-size:13px;transition:background .2s,color .2s,transform .12s}.seg button:active{transform:scale(.95)}
+.seg .on{background:var(--brand);color:var(--onc);border-color:transparent}
+.cw{position:relative;overflow:hidden;background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:14px 14px 14px 20px;margin-bottom:10px;animation:rise .45s var(--ease) backwards}
+.cw::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--c)}
+.cw h3{font-size:18px;font-weight:700;min-width:0;overflow-wrap:anywhere}.cw p{margin:5px 0 0}.cw .sh{gap:10px;align-items:flex-start}.an{white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{display:inline-block;flex:none;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid var(--ln);color:var(--mut)}
+.tag.done{color:var(--ok);border-color:var(--ok)}.tag.miss{color:var(--bad);border-color:var(--bad)}.tag.todo{color:var(--brand);border-color:var(--brand)}
+.ar{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--ln)}
+.av{width:40px;height:40px;flex:none;border-radius:50%;background:var(--brand);color:var(--onc);display:grid;place-items:center;font:700 18px "Bricolage Grotesque",sans-serif}
+button:disabled{opacity:.6;cursor:default}
+@media(min-width:900px){.v-room{max-width:720px}}
+
+/* classroom v2 */
+.crh{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;padding:18px;border-radius:26px;color:#fff;margin-bottom:12px;background:linear-gradient(135deg,var(--hero) 35%,color-mix(in srgb,var(--hero) 55%,#00D4FF));background-size:220% 220%;animation:flow 12s ease-in-out infinite;border:1px solid rgba(0,212,255,.28);box-shadow:0 24px 60px -34px var(--cy)}
+.crh .arc{stroke:var(--cy)}
+.crr{position:relative;flex:none;width:84px;height:84px}.crr b{position:absolute;inset:0;display:grid;place-items:center;font:800 22px "Bricolage Grotesque",sans-serif}
+.crt{flex:1;min-width:0}.crt h2{font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.crt p{margin:2px 0 0;font-size:13px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.syn{flex:none;width:44px;height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center}
+.syn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.syn.busy svg{animation:spin .9s linear infinite}
+.stx{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.sx{border:1px solid var(--ln);background:var(--sf);border-radius:18px;padding:12px 6px;text-align:center;transition:transform .2s,border-color .2s}.sx:active{transform:scale(.96)}
+.sx b{display:block;font:800 26px "Bricolage Grotesque",sans-serif;line-height:1.1}.sx span{font-size:12px;color:var(--mut);font-weight:600}.sx.r b{color:var(--bad)}
+.pls{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:2px 16px}.pls::-webkit-scrollbar{display:none}
+.pl{flex:none;display:flex;align-items:center;gap:6px;max-width:220px;padding:9px 14px;border-radius:99px;border:1.5px solid var(--ln);background:var(--sf);font-weight:600;font-size:14px;transition:background .2s,color .2s,transform .12s}.pl:active{transform:scale(.95)}
+.pl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl em{font-style:normal;font-size:12px;background:var(--bg);border-radius:99px;padding:1px 8px;color:var(--mut)}
+.pl.on{background:var(--brand);color:var(--onc);border-color:transparent}.pl.on em{background:color-mix(in srgb,var(--onc) 22%,transparent);color:inherit}
+.cch .pl{padding:6px 12px;font-size:13px;margin-bottom:2px}
+.lst{animation:none}.enter>.lst{animation:none}
+.cw{animation-delay:min(calc(var(--i,0)*45ms),450ms)}
+.cw .top2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cc{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mut);min-width:0}.cc i{width:9px;height:9px;border-radius:50%;flex:none}.cc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cw h3{margin:6px 0 8px}
+.dp{display:inline-block;padding:4px 10px;border-radius:10px;background:var(--bg);font-size:13px;font-weight:600;color:var(--mut)}
+.dp.warn{background:color-mix(in srgb,#E8960C 18%,transparent);color:color-mix(in srgb,#E8960C 70%,var(--ink))}.dp.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.dt{margin-top:10px;border-top:1px dashed var(--ln);padding-top:8px}.dt summary{cursor:pointer;font-weight:600;color:var(--brand);font-size:14px;list-style:none}.dt summary::-webkit-details-marker{display:none}
+.dt summary::after{content:" \25BE"}.dt[open] summary::after{content:" \25B4"}
+.ats{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.att{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--ln);border-radius:12px;text-decoration:none;color:var(--ink);background:var(--bg);font-size:14px;min-width:0}.att span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ak{font-style:normal;flex:none;font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;color:#fff;background:#4F46F0}.k-Video{background:#D6303E}.k-Link{background:#0E8FD8}.k-Form{background:#B04FD8}.k-File{background:#0A8A64}
+.ol{display:block;width:fit-content;margin-top:10px;font-weight:600;font-size:14px;text-decoration:none}
+.gh{margin:18px 2px 8px;font:700 13px "Bricolage Grotesque",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.note{padding:12px 14px;border-radius:14px;border:1px solid var(--ln);background:var(--sf);margin-bottom:12px;display:flex;gap:10px;align-items:center;justify-content:space-between}.note.bad{border-color:var(--bad);color:var(--bad)}
+.sk{height:104px;border-radius:18px;margin-bottom:10px;background:linear-gradient(90deg,var(--sf) 30%,var(--ln) 50%,var(--sf) 70%);background-size:300% 100%;animation:shim 1.3s linear infinite}@keyframes shim{to{background-position:-300% 0}}
+@media(min-width:900px){.v-room{max-width:760px}.pls{margin:0 0 12px;padding:2px 0}}
+
+/* tutorial */
+.tv{border-radius:18px;overflow:hidden;animation:fin .4s both}
+.sv{display:block;width:100%;height:auto;background:var(--bg);border:1px solid var(--ln);border-radius:18px}
+.f-sf{fill:var(--sf)}.f-bg{fill:var(--bg)}.f-ln{fill:var(--ln)}.f-br{fill:var(--brand)}.f-ok{fill:var(--ok)}.f-ink{fill:var(--ink)}.f-mut{fill:var(--mut)}.f-onc{fill:var(--onc)}.s-ln{stroke:var(--ln)}.dim{fill:var(--ink);opacity:.12}
+@keyframes fin{from{opacity:0;transform:translateY(8px)}}
+.fi{animation:fin .5s var(--d,0s) both}
+.rv{transform-box:fill-box;transform-origin:100% 50%;animation:rvl 1.5s .3s steps(26) both}@keyframes rvl{to{transform:scaleX(0)}}
+.rp{fill:var(--brand);opacity:0;transform-box:fill-box;transform-origin:center;animation:rip .65s both}@keyframes rip{from{transform:scale(0);opacity:.45}to{transform:scale(1);opacity:0}}
+.pu{transform-box:fill-box;transform-origin:center;animation:pop2 1.4s 2.6s ease-in-out infinite}@keyframes pop2{50%{transform:scale(1.07)}}
+.cur{transform:translate(var(--sx),var(--sy));animation:cmove 1.3s .5s cubic-bezier(.4,0,.2,1) both}@keyframes cmove{to{transform:translate(var(--ex),var(--ey))}}
+.hl{animation:hl .4s 1.9s both}@keyframes hl{to{fill:var(--cyd);stroke:var(--brand)}}
+.tbar{height:4px;border-radius:9px;background:var(--ln);overflow:hidden;margin:12px 0 10px}.tbar i{display:block;height:100%;background:var(--brand);transform-origin:left;animation:tfill 5.2s linear both}@keyframes tfill{from{transform:scaleX(0)}}
+.tdots{display:flex;gap:8px;justify-content:center;margin-bottom:12px}
+.tdot{position:relative;width:8px;height:8px;padding:0;border:0;border-radius:99px;background:var(--ln);transition:width .3s var(--spring),background .3s}.tdot::after{content:"";position:absolute;inset:-10px -4px}.tdot.on{width:26px;background:var(--brand)}
+.tt{font-size:20px}a.btn{text-decoration:none}
+.pulse{animation:pulse2 2.2s ease-in-out infinite}@keyframes pulse2{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--brand) 45%,transparent)}60%{box-shadow:0 0 0 12px transparent}}
+
+/* polish v3 */
+:root{--sh:0 1px 2px rgba(10,18,38,.04),0 10px 26px -18px rgba(10,18,38,.22)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--sh:0 0 0 0 transparent}}
+:root[data-theme=dark]{--sh:0 0 0 0 transparent}
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mut) 40%,transparent) transparent}
+::selection{background:var(--cyd)}
+input:focus,select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--cyd)}
+.cls,.sb,.tr,.up,.cw,.sx,.wd,.sheet>div,.pr{box-shadow:var(--sh)}
+.pr{box-shadow:none}
+.btn{border-radius:14px}
+.btn.pri{background:linear-gradient(135deg,var(--brand),color-mix(in srgb,var(--brand) 78%,#7B61FF));border-color:transparent}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;margin:-12px -16px 12px;padding:12px 16px;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.pt{display:none}.pt h2{font-size:30px;font-weight:800}.pt p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.empty{background:color-mix(in srgb,var(--sf) 60%,transparent)}
+.empty::before{content:"";display:block;width:64px;height:64px;margin:0 auto 14px;border-radius:20px;background:var(--cyd) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300A3D1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z'/%3E%3Cpath d='M19 16l.7 1.8L21.5 18.5l-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z'/%3E%3C/svg%3E") center/30px no-repeat;animation:pop .5s var(--spring) backwards}
+.bar{height:14px}.bar i{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 65%,#fff),var(--c))}
+.dn b{font-size:22px}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px}
+.wd{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 0 14px;border-radius:16px;border:1px solid var(--ln);background:var(--sf);transition:transform .2s var(--ease),background .2s,border-color .2s}
+.wd span{font-size:11px;color:var(--mut);font-weight:600}.wd b{font:700 18px "Bricolage Grotesque",sans-serif}
+.wd.td{border-color:var(--brand)}.wd:active{transform:scale(.92)}
+.wd.on{background:var(--brand);color:var(--onc);border-color:transparent;transform:translateY(-2px)}.wd.on span{color:inherit;opacity:.85}
+.wd s{position:absolute;bottom:6px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:currentColor}
+.wd.on s{background:var(--onc)}
+@media(hover:hover){.wd:hover{border-color:var(--brand)}nav button:hover{background:var(--cyd)}.pl:hover{border-color:var(--brand)}}
+.pls{position:relative;padding:2px 28px 2px 16px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
+.pt p{font:500 14px Figtree,system-ui,sans-serif;letter-spacing:0;text-transform:none}.crt p{white-space:normal;overflow-wrap:anywhere}
+.tg .btn.sm{width:auto;height:auto;padding:8px 14px;border-radius:12px;background:var(--sf)}
+.bars .bw{flex-direction:row;align-items:flex-end;justify-content:center}.bw i{max-width:64px;border-radius:10px 10px 6px 6px;background:linear-gradient(180deg,color-mix(in srgb,var(--ok) 70%,#fff),var(--ok))}.bw i.lo{background:linear-gradient(180deg,color-mix(in srgb,var(--bad) 70%,#fff),var(--bad))}.bw i.nil{background:var(--ln)}
+.brand small{letter-spacing:.14em;white-space:nowrap}
+@media(min-width:600px) and (max-width:899px){#app{max-width:680px}}
+@media(min-width:900px){
+ #main{max-width:1120px}
+ .top{position:static;margin:0 0 18px;padding:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;justify-content:space-between}.pt{display:block}
+ .v-room{display:grid;grid-template-columns:330px minmax(0,1fr);column-gap:28px;align-items:start}
+ .v-room>.side{grid-column:1;position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto;padding:2px}
+ .v-room>.lst{grid-column:2;min-width:0}
+ .v-room>.empty{grid-column:1/-1}.v-room>.side~.empty{grid-column:2;grid-row:1}
+ .side .crh{flex-wrap:wrap}
+ .side .pls{flex-wrap:wrap;overflow:visible;margin:0 0 12px;padding:0;-webkit-mask-image:none;mask-image:none}
+ .side .cch{flex-direction:column;align-items:stretch;gap:6px}.side .cch .pl{max-width:none;border-radius:14px;justify-content:flex-start}
+ #main.v-cal,#main.v-plan{max-width:760px}.cd{aspect-ratio:auto;height:68px}
+}
+
+/* ===== v4 restyle: logo colours (cyan on deep navy), colourful accents, better fit ===== */
+:root{--p1:#0890C8;--p2:#2563EB;--p3:#F59E0B;--p4:#0FB988;--p5:#7C6CF0;--p6:#F0456A;--bg:#EEF4FA;--sf:#fff;--ink:#0A1226;--mut:#546079;--ln:#DCE5F0;--brand:#0079A8;--cyd:rgba(0,121,168,.12);--cy:#00D4FF;--hero:#071A33;--ok:#07966A;--bad:#E11D48;--onc:#fff;--onb:#fff;--grad:linear-gradient(135deg,#0891C7,#2563EB);--gradalt:linear-gradient(135deg,#0A9F7C,#0891C7);--grad2:linear-gradient(135deg,#071A33 0%,#0B4AA8 55%,#0A86C0 120%);--r:20px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--p1:#00D4FF;--p2:#3B8CFF;--p3:#FFB547;--p4:#1DE9B6;--p5:#9B8CFF;--p6:#FF6B8A;--bg:#030616;--sf:#0B1226;--ink:#EEF3FF;--mut:#93A0BF;--ln:#1A2440;--brand:#00D4FF;--cyd:rgba(0,212,255,.14);--hero:#0B1E3F;--ok:#2DD4A0;--bad:#FF7A93;--onc:#030616;--onb:#031022;--grad:linear-gradient(135deg,#00D4FF,#3B8CFF);--gradalt:linear-gradient(135deg,#1DE9B6,#00D4FF);--grad2:linear-gradient(135deg,#0B1E3F 0%,#0C4CB0 60%,#0A8FD0 120%)}}
+:root[data-theme=dark]{--p1:#00D4FF;--p2:#3B8CFF;--p3:#FFB547;--p4:#1DE9B6;--p5:#9B8CFF;--p6:#FF6B8A;--bg:#030616;--sf:#0B1226;--ink:#EEF3FF;--mut:#93A0BF;--ln:#1A2440;--brand:#00D4FF;--cyd:rgba(0,212,255,.14);--hero:#0B1E3F;--ok:#2DD4A0;--bad:#FF7A93;--onc:#030616;--onb:#031022;--grad:linear-gradient(135deg,#00D4FF,#3B8CFF);--gradalt:linear-gradient(135deg,#1DE9B6,#00D4FF);--grad2:linear-gradient(135deg,#0B1E3F 0%,#0C4CB0 60%,#0A8FD0 120%)}
+html{-webkit-text-size-adjust:100%}
+body{overflow-x:hidden;padding-bottom:calc(98px + env(safe-area-inset-bottom,0px));
+background-image:radial-gradient(60vmax 40vmax at 105% -8%,rgba(0,212,255,.13),transparent 60%),radial-gradient(55vmax 40vmax at -10% 55%,rgba(37,99,235,.15),transparent 60%),radial-gradient(50vmax 35vmax at 100% 105%,rgba(29,233,182,.07),transparent 60%)}
+@media(max-width:899px){#app{padding:12px clamp(12px,4vw,20px)}}
+img,svg,input,select{max-width:100%}
+
+/* header */
+@media(max-width:899px){.top{margin:-12px calc(-1*clamp(12px,4vw,20px)) 12px;padding:12px clamp(12px,4vw,20px)}}
+.top h1{font-size:28px;font-weight:800}
+.ib{border-radius:15px;border:1.5px solid var(--ln);box-shadow:0 6px 16px -12px var(--p1)}
+@media(hover:hover){.ib:hover{border-color:var(--p1);color:var(--p1)}}
+
+/* hero */
+.hero{border:0;border-radius:30px;padding:clamp(16px,4.5vw,24px);gap:clamp(12px,4vw,20px);background:var(--grad2);background-size:200% 200%;box-shadow:0 26px 50px -26px rgba(0,212,255,.45),0 10px 24px -16px rgba(37,99,235,.7)}
+.hero .arc,.crh .arc{stroke:#fff}
+.hero h2{font-size:clamp(19px,5.4vw,24px);text-shadow:0 1px 10px rgba(58,31,181,.35)}
+.hero p{font-size:14.5px;line-height:1.45}
+.hero::before{content:"";position:absolute;width:190px;height:190px;right:-60px;top:-70px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.35),transparent 70%);z-index:0}
+.crh{border:0;background:var(--grad2);background-size:200% 200%;box-shadow:0 24px 46px -26px rgba(255,61,129,.7)}
+.rw{width:clamp(92px,28vw,112px);height:clamp(92px,28vw,112px)}.rw svg{width:100%;height:100%}.rw b{font-size:clamp(26px,8vw,32px)}
+
+/* day nav + week strip */
+.dn>button{border:1.5px solid var(--ln);border-radius:15px;color:var(--p1)}
+.dn b{font-size:clamp(18px,5.4vw,22px)}
+.chip{background:var(--grad);color:var(--onb)}
+.wk{gap:clamp(3px,1.4vw,7px)}
+.wd{border-radius:16px;padding:8px 0 15px;min-width:0}
+.wd span{color:var(--mut)}
+.wd.td{border-color:var(--p1);box-shadow:0 0 0 2px color-mix(in srgb,var(--p1) 25%,transparent)}
+.wd.on{background:var(--grad);color:var(--onb);border-color:transparent;box-shadow:0 12px 22px -12px var(--p2)}
+.wd.on span{color:var(--onb)}.wd.on s{background:var(--onb)}
+
+/* class cards: every subject gets its own colour wash */
+.cls{border-radius:22px;grid-template-columns:minmax(50px,60px) minmax(0,1fr);gap:6px clamp(8px,3vw,14px);padding:14px 14px 14px 22px;border-color:color-mix(in srgb,var(--c) 34%,var(--ln));background:linear-gradient(135deg,color-mix(in srgb,var(--c) 15%,var(--sf)),var(--sf) 62%)}
+.cls::before,.cw::before{width:8px;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 55%,#fff))}
+.cls h3{font-size:clamp(17px,4.9vw,20px);overflow-wrap:anywhere}
+.tm b{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif;font-size:17px;color:color-mix(in srgb,var(--c) 72%,var(--ink))}
+.tm span{font-weight:600}
+.bt{gap:clamp(6px,2vw,10px)}
+.bt button{padding:12px 2px;border-radius:14px;font-size:clamp(12.5px,3.6vw,14.5px);font-weight:700;min-width:0;border-width:2px;background:color-mix(in srgb,var(--bc) 9%,transparent);border-color:color-mix(in srgb,var(--bc) 40%,var(--ln));color:color-mix(in srgb,var(--bc) 80%,var(--ink))}
+.b-p{--bc:var(--ok)}.b-a{--bc:var(--bad)}.b-c{--bc:var(--p5)}
+.bt .on{color:var(--onc);border-color:transparent;background:linear-gradient(135deg,var(--bc),color-mix(in srgb,var(--bc) 62%,#FFB020))}
+.b-c.on{background:linear-gradient(135deg,var(--p5),var(--p1))}.mini .on{color:var(--onc)}.mini .b-p.on{background:var(--ok)}.mini .b-a.on{background:var(--bad)}.mini .b-c.on{background:var(--p5)}
+.tp b{color:color-mix(in srgb,var(--c) 72%,var(--ink))}
+
+/* buttons */
+.btn{border:1.5px solid var(--ln);border-radius:15px;font-weight:700}
+.btn.pri,.btn.pri:hover{background:var(--grad);border-color:transparent;color:var(--onb);box-shadow:0 12px 24px -14px var(--p1)}
+@media(hover:hover){.btn:hover{border-color:var(--p1);color:var(--p1)}.btn.pri:hover{color:var(--onb)}}
+.btn.bad{border-color:var(--bad)}
+
+/* calendar */
+.cal{gap:clamp(3px,1.4vw,7px)}
+.cal span{font-weight:700;font-size:12px}
+.cd{border-radius:clamp(10px,3vw,15px);font-size:clamp(13px,3.8vw,16px);min-width:0;color:var(--ink)}
+.cd.d-ok{background:color-mix(in srgb,var(--ok) 20%,var(--sf));border-color:color-mix(in srgb,var(--ok) 45%,var(--ln))}
+.cd.d-bad{background:color-mix(in srgb,var(--bad) 20%,var(--sf));border-color:color-mix(in srgb,var(--bad) 45%,var(--ln))}
+.cd.d-mu{background:color-mix(in srgb,var(--p5) 18%,var(--sf));border-color:color-mix(in srgb,var(--p5) 40%,var(--ln))}
+.cd.d-mu s{color:var(--p5)}
+.cd.td{border:2px solid var(--p1);box-shadow:0 0 0 3px color-mix(in srgb,var(--p1) 22%,transparent)}
+.cm h2{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.lg{gap:8px 16px;font-weight:600}
+
+/* subjects */
+.sb,.tr,.up{border-radius:var(--r);padding:clamp(14px,4vw,18px)}
+.sb{position:relative;overflow:hidden;border-color:color-mix(in srgb,var(--c) 30%,var(--ln));background:linear-gradient(160deg,color-mix(in srgb,var(--c) 11%,var(--sf)),var(--sf) 55%)}
+.sb::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 45%,#fff))}
+.sb .sh{margin-top:4px}.sb .sh h3{min-width:0;overflow-wrap:anywhere}
+.sb .sh b{color:color-mix(in srgb,var(--c) 72%,var(--ink))}.sb .sh b.bad{color:var(--bad)}
+.bar{height:15px;background:color-mix(in srgb,var(--c,var(--p1)) 14%,var(--bg))}
+.bar i{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 55%,#fff),var(--c))}
+.bar u{background:var(--ink);box-shadow:0 0 0 2px var(--sf)}
+.tg{flex-wrap:wrap}.tg button{border-radius:11px;font-weight:800;color:var(--p1)}
+.tr{background:linear-gradient(160deg,color-mix(in srgb,var(--p1) 9%,var(--sf)),var(--sf) 60%)}
+.bars{gap:clamp(4px,2vw,10px)}
+.bw i{background:linear-gradient(180deg,var(--p1),var(--p2))}.bw i.lo{background:linear-gradient(180deg,var(--p3),var(--p6))}.bw i.nil{background:var(--ln)}
+.bars div{min-width:0}.bars span{font-weight:700}
+.stx{gap:clamp(6px,2vw,10px)}
+.sx{border-radius:18px}.sx:nth-child(1) b{color:var(--p1)}.sx:nth-child(2) b{color:var(--p4)}.sx:nth-child(3) b{color:var(--p6)}
+.dp{border-radius:10px}.tag{font-weight:700}
+
+/* timetable + classroom */
+.up{background:linear-gradient(135deg,color-mix(in srgb,var(--p1) 10%,var(--sf)),color-mix(in srgb,var(--p2) 8%,var(--sf)))}
+.up h2{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;display:inline-block}
+.dh{display:inline-block;padding:3px 14px;border-radius:99px;background:var(--cyd);color:var(--brand);font-size:15px;font-weight:800}
+.pr{gap:10px}.pr b{font-family:"Bricolage Grotesque",Figtree,sans-serif}
+.pl{border-width:1.5px;font-weight:700}.pl.on,.seg .on{background:var(--grad);color:var(--onb);border-color:transparent;box-shadow:0 10px 20px -12px var(--p1)}.pl.on em{color:inherit}
+.seg button{font-weight:700;min-width:0}
+.av{background:var(--grad);color:var(--onb)}
+.tag.todo{color:var(--p1);border-color:var(--p1)}
+.empty{border:2px dashed color-mix(in srgb,var(--p1) 45%,var(--ln));border-radius:26px;background:linear-gradient(160deg,color-mix(in srgb,var(--p1) 8%,var(--sf)),color-mix(in srgb,var(--p2) 6%,var(--sf)))}
+.empty::before{background:var(--cyd) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300B8E6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z'/%3E%3Cpath d='M19 16l.7 1.8L21.5 18.5l-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z'/%3E%3C/svg%3E") center/30px no-repeat;box-shadow:0 14px 26px -16px var(--p1)}
+.spin{border-top-color:var(--p2)}
+
+/* bottom nav: one colour per tab */
+nav{border-radius:24px 24px 0 0;border-top:1.5px solid var(--ln);box-shadow:0 -12px 30px -18px rgba(0,212,255,.3)}
+nav div{gap:4px}
+nav button{--nc:var(--p1);min-width:0;padding:7px 2px;font-size:clamp(10.5px,3vw,12px);font-weight:700;white-space:nowrap;overflow:hidden}
+nav button:nth-child(1){--nc:var(--p4)}nav button:nth-child(2){--nc:var(--p3)}nav button:nth-child(3){--nc:var(--p6)}nav button:nth-child(4){--nc:var(--p5)}nav button:nth-child(5){--nc:var(--p1)}
+nav button svg{color:var(--nc)}
+nav button[aria-current=page]{background:color-mix(in srgb,var(--nc) 18%,transparent);color:var(--ink);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--nc) 55%,transparent)}
+@media(hover:hover){nav button:hover{background:color-mix(in srgb,var(--nc) 12%,transparent)}}
+
+/* sheets, inputs, toast, splash */
+.sheet>div{max-height:90vh;max-height:90dvh;border-radius:28px 28px 0 0;box-shadow:inset 0 5px 0 var(--p1),0 -10px 40px -20px var(--p1)}
+input,select{border-width:1.5px;border-radius:13px}
+input:focus,select:focus{border-color:var(--p1);box-shadow:0 0 0 3px var(--cyd)}
+#toast{background:var(--grad);color:var(--onb);box-shadow:0 14px 28px -14px var(--p1)}
+#spl{background:radial-gradient(60vmax 50vmax at 50% 40%,rgba(0,212,255,.16),transparent 70%),var(--bg)}
+#spl .sq{filter:drop-shadow(0 0 22px rgba(0,212,255,.55))}#spl small{color:var(--brand)}
+::selection{background:var(--cyd)}
+.tdot.on,.tbar i{background:var(--grad)}.f-br{fill:var(--brand)}
+
+/* fit: small phones */
+@media(max-width:380px){
+ .hero{flex-direction:column;text-align:center;padding:18px 14px}
+ .cls{padding:12px 12px 12px 18px}
+ .row{grid-template-columns:1fr 1fr}.row .s3,.row .s2{grid-column:1/-1}
+ .ac .btn{flex:1 1 100%}
+ .crh{flex-wrap:wrap}.bars{height:150px}
+ .top h1{font-size:24px}.lgo{width:36px;height:36px}.ib{width:38px;height:38px}
+}
+@media(max-width:420px){.row{grid-template-columns:1fr 1fr}.row .s3,.row .s2{grid-column:1/-1}}
+@media(max-height:560px) and (orientation:landscape){body{padding-bottom:84px}nav button{flex-direction:row;justify-content:center;gap:6px}}
+@media(min-width:600px) and (max-width:899px){#app{max-width:720px}.hero{padding:24px}}
+/* fit: desktop sidebar */
+@media(min-width:900px){
+ body{padding-bottom:40px}
+ nav{background:linear-gradient(180deg,color-mix(in srgb,var(--p1) 10%,var(--sf)),var(--sf) 55%);box-shadow:none;border-top:0;border-right:1.5px solid var(--ln)}
+ nav button{font-size:15px;padding:13px 14px;overflow:visible}
+ .brand b{color:var(--ink)}
+ .sheet>div{border-radius:28px}
+ .v-today>.hero{background:var(--grad2);background-size:200% 200%}
+ .cd{height:clamp(56px,7vw,72px)}
+}
+@media(min-width:900px){#app{padding:28px 40px 28px 288px}nav{border-radius:0}}
+@media(prefers-reduced-motion:reduce){.hero,.crh{animation:none!important}}
+
+/* ===== v5: timetable photo upload + fill desktop space ===== */
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+label.btn{position:relative;cursor:pointer}
+.btn:has(svg.i){display:inline-flex;align-items:center;justify-content:center;gap:8px}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ac3{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.ac3 .btn{padding:14px 10px;min-width:0}.ac3 .btn:last-child{grid-column:1/-1}
+.btn.pri.alt,.btn.pri.alt:hover{background:var(--gradalt);box-shadow:0 12px 24px -14px var(--p4)}
+.drop{margin-top:12px;border:2px dashed color-mix(in srgb,var(--p1) 50%,var(--ln));border-radius:16px;padding:14px;text-align:center;color:var(--mut);font-weight:600;font-size:14px;transition:background .2s,border-color .2s,transform .2s}
+.drop.over{border-color:var(--p2);background:color-mix(in srgb,var(--p2) 12%,transparent);transform:scale(1.02);color:var(--ink)}
+@media(hover:none){.drop{display:none}}
+.pv{display:block;max-width:100%;max-height:170px;margin:0 auto 16px;border-radius:14px;box-shadow:0 14px 28px -16px var(--p1)}
+.pv2{display:block;width:100%;max-height:150px;object-fit:contain;margin:6px 0 12px;border-radius:14px;border:1.5px solid var(--ln);background:var(--bg)}
+.pbh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 12px}.pbh h3{font-size:22px;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.dcard{position:relative;overflow:hidden;background:var(--sf);border:1.5px solid var(--ln);border-radius:22px;padding:18px 16px 6px;box-shadow:var(--sh)}
+.dcard::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--grad)}
+.dcard .dh{margin:4px 0 6px}
+.dcard .pr:first-of-type{border-top:0}
+.pr .dot{width:8px;height:38px;border-radius:6px;background:var(--c,var(--p1));flex:none}
+.pz{margin-top:24px}
+.ms{margin-bottom:14px}.ms .sh{gap:10px;flex-wrap:wrap}.ms .sh b{font:700 16px "Bricolage Grotesque",Figtree,sans-serif;min-width:0;overflow-wrap:anywhere}.ms .bar{margin:8px 0 0}
+.mlist{display:grid;gap:2px 28px}
+.cb{margin-top:18px}.cb .stx{margin-bottom:14px}
+.stx .sx.g b{color:var(--ok)}.stx .sx.r b{color:var(--bad)}.stx .sx.v b{color:var(--p1)}
+.ca .mu{margin-top:12px}
+@media(min-width:900px){
+ #main.v-plan{max-width:1500px;display:grid;grid-template-columns:minmax(340px,440px) minmax(0,1fr);column-gap:30px;align-items:start}
+ #main.v-plan>.pa{grid-column:1}#main.v-plan>.pb{grid-column:2;grid-row:1}#main.v-plan>.pz{grid-column:1/-1}
+ #main.v-cal{max-width:1500px;display:grid;grid-template-columns:minmax(0,780px) minmax(320px,1fr);column-gap:30px;align-items:start}
+ #main.v-cal .cd{height:clamp(64px,9vh,88px)}
+ .cb{margin-top:0;position:sticky;top:20px}
+ .mlist{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+}
+@media(max-width:380px){.ac3{grid-template-columns:1fr}}
+
+/* ===== v6: fill the whole desktop width ===== */
+@media(min-width:900px){
+ #main.v-today,#main.v-subj,#main.v-room{max-width:1500px}
+ #main.v-today{grid-template-columns:minmax(300px,360px) repeat(2,minmax(0,1fr))}
+ #main.v-today>.wk,#main.v-today>.empty,#main.v-today>button{grid-column:2/-1}
+ #main.v-today>.cls{grid-column:auto;margin-bottom:0}
+ #main.v-today>.cls,#main.v-today>.wk{align-self:start}
+ #main.v-today{row-gap:0;column-gap:18px}
+ #main.v-today>.wk{margin-bottom:14px}
+ #main.v-today>.cls{margin-block:0 16px}
+ #main.v-subj{grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:0 16px;align-items:stretch}
+ #main.v-subj>.sb{display:flex;flex-direction:column}#main.v-subj>.sb .tg{margin-top:auto;padding-top:8px}
+ #main.v-room{grid-template-columns:340px minmax(0,1fr)}
+ #main.v-room>.lst{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:0 14px;align-items:start}
+ #main.v-room>.lst>.gh,#main.v-room>.lst>.empty,#main.v-room>.lst>.note{grid-column:1/-1}
+}
+@media(min-width:900px) and (max-width:1250px){#main.v-today{grid-template-columns:minmax(280px,320px) minmax(0,1fr)}#main.v-today>.cls{grid-column:2}}
+</style>
+<style>
+#ch>div{display:flex;flex-direction:column;gap:10px;height:min(640px,86vh)}
+.chh{display:flex;align-items:center;justify-content:space-between;gap:8px}.chh h2{margin:0}
+.chl{flex:1;min-height:120px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:2px}
+.chb{max-width:88%;padding:10px 14px;border-radius:16px;line-height:1.4;word-break:break-word;border:1px solid var(--ln);background:var(--bg)}
+.chb.u{align-self:flex-end;background:var(--brand);border-color:var(--brand);color:var(--onc)}
+.chb.e{border-color:var(--bad)}
+.chs{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:10px}.chs .btn{text-align:left;font-weight:500}
+.chr{display:flex;gap:8px;align-items:center}.chr input{flex:1}.chr .ib{flex:none}
+#ch .ib.on{background:var(--bad);border-color:var(--bad);color:#fff}
+</style>
+<style>
+#sy{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;color:#EEF3FF;background:radial-gradient(80vmax 60vmax at 50% 25%,#10264a,#040815 72%);animation:sy-fade .35s ease both;overflow:auto}
+.sy-w{width:100%;max-width:720px}
+.sy-b{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.sy-b b{flex:1;font:700 12px ui-monospace,Menlo,monospace;letter-spacing:.2em;text-transform:uppercase;color:#7fdcff}
+.sy-x{border:1px solid #2c4478;background:#0f1d3a;color:#EEF3FF;border-radius:12px;padding:8px 14px;font-weight:700;font-size:14px}
+.sy-x.pri{background:linear-gradient(135deg,#0891C7,#2563EB);border-color:transparent}
+#syc{position:relative;border-radius:22px;overflow:hidden;border:1px solid #243a66;box-shadow:0 30px 60px -34px #00d4ff77;aspect-ratio:9/5;background:#0a1226}
+#syc.in>*{animation:sy-fade .5s ease both}
+.sy-s{display:block;width:100%;height:100%}
+#syt{min-height:3.4em;text-align:center;font-size:clamp(16px,2.6vw,20px);font-weight:700;margin-top:14px;padding:0 6px;line-height:1.35}
+#syt.on{animation:sy-fade .5s ease both}
+.sy-k{will-change:transform}
+.sy-g{transform-box:fill-box;transform-origin:50% 6%;animation:sy-l .26s ease-in-out infinite alternate}
+.sy-g.r{animation-direction:alternate-reverse}
+.sy-bd{animation:sy-bob .13s ease-in-out infinite alternate}
+.halt .sy-g,.halt .sy-bd{animation:none}
+.halt .sy-hd{transform-box:fill-box;transform-origin:50% 100%;transform:rotate(14deg)}
+.sy-pp{transform-box:fill-box;transform-origin:50% 100%;animation:sy-pop .35s cubic-bezier(.3,1.5,.5,1) both}
+.sy-gate{transform-box:fill-box;transform-origin:50% 0}
+.sy-ln{transform-box:fill-box;transform-origin:0 50%}
+.sy-en{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;background:radial-gradient(60% 70% at 50% 40%,#0c3b63,#061226 75%)}
+.sy-lg{width:clamp(56px,14vw,84px);height:clamp(56px,14vw,84px);filter:drop-shadow(0 0 22px #00d4ff99);animation:sy-pop .7s both}
+.sy-en h2{margin:8px 0 0;font:800 clamp(30px,8vw,54px) "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:.04em;animation:sy-fade .6s .3s both}
+.sy-en p{margin:6px 0 0;color:#a9b8d9;font-size:clamp(12px,2.6vw,15px);animation:sy-fade .6s .6s both}
+.sy-en .big{color:#7fdcff;font-weight:800;font-size:clamp(15px,3.4vw,20px);animation:sy-fade .6s .9s both}
+.sy-bt{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px;animation:sy-fade .6s 1.2s both}
+@keyframes sy-fade{from{opacity:0}to{opacity:1}}
+@keyframes sy-out{to{opacity:0}}
+@keyframes sy-mv{from{transform:translateX(var(--x0))}to{transform:translateX(var(--x1))}}
+@keyframes sy-l{from{transform:rotate(-40deg)}to{transform:rotate(40deg)}}
+@keyframes sy-bob{from{transform:translateY(0)}to{transform:translateY(-2.5px)}}
+@keyframes sy-gate{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes sy-pop{0%{opacity:0;transform:scale(.4)}70%{transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@keyframes sy-spin{to{transform:rotate(360deg)}}
+@keyframes sy-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes sy-tw{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes sy-slide{from{opacity:0;transform:translateY(-26px)}to{opacity:1;transform:none}}
+.lg2,.brand{cursor:pointer}
+@media(max-width:899px){.top .lg2{display:flex}.top .lg2>div{display:none}}
+@media(prefers-reduced-motion:reduce){.sy-k{transform:translateX(var(--x1))!important}}
+
+/* story v2 */
+.sy-du circle{fill:#fff;opacity:0;transform-box:fill-box;transform-origin:center;animation:sy-dust .5s ease-out infinite}.sy-du circle:nth-child(2){animation-delay:.17s}.sy-du circle:nth-child(3){animation-delay:.33s}.halt .sy-du{display:none}
+@keyframes sy-dust{0%{opacity:.8;transform:translate(0,0) scale(.4)}100%{opacity:0;transform:translate(-26px,-10px) scale(1.8)}}
+.sy-z{opacity:0;animation:sy-zz 1.8s ease-out infinite}@keyframes sy-zz{0%{opacity:0;transform:translate(0,6px)}30%{opacity:1}100%{opacity:0;transform:translate(10px,-22px)}}
+@keyframes sy-sh{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.sy-cf{position:absolute;top:-14px;width:7px;height:11px;border-radius:2px;background:var(--c);opacity:0;animation:sy-conf 2.8s var(--d) ease-in infinite}
+@keyframes sy-conf{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:1;transform:translateY(300px) rotate(560deg)}}
+</style>
+</head>
+
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lg" viewBox="0 0 100 100"><rect x="6" y="6" width="88" height="88" rx="20" fill="#00D4FF"/><path d="M35 56L44.5 65.5L68 40" fill="none" stroke="#030616" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+<div id="spl" aria-hidden="true"><div><svg viewBox="0 0 100 100" width="104" height="104"><rect class="sq" x="6" y="6" width="88" height="88" rx="20" fill="#00D4FF"/><path class="ck" pathLength="1" d="M35 56L44.5 65.5L68 40" fill="none" stroke="#030616" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>ONTIME</b><small>Attendance tracker</small></div></div>
+<div id="app">
+  <header class="top"><div class="lg2" data-a="story" role="button" tabindex="0" aria-label="Watch the OnTime story"><svg class="lgo" aria-hidden="true"><use href="#lg"/></svg><div><h1>OnTime</h1><p>Attendance tracker</p></div></div><div class="pt"><h2 id="ptt"></h2><p id="pts"></p></div><div style="display:flex;gap:8px"><button class="ib" id="ab" data-a="acct" aria-label="Accounts"></button><button class="ib" id="ib" data-a="inst" aria-label="Install app" hidden>⤓</button><button class="ib" data-a="chat" aria-label="AI assistant"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></button><button class="ib" data-a="theme" aria-label="Switch theme">◐</button></div></header>
+  <main id="main"></main>
+</div>
+<nav><span class="brand" data-a="story" role="button" tabindex="0" aria-label="Watch the OnTime story"><svg class="lgo" aria-hidden="true"><use href="#lg"/></svg><span><b>OnTime</b><small>Attendance tracker</small></span></span><div>
+  <button data-a="tab" data-v="today"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Today</button>
+  <button data-a="tab" data-v="cal"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Calendar</button>
+  <button data-a="tab" data-v="subj"><svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>Subjects</button>
+  <button data-a="tab" data-v="room"><svg viewBox="0 0 24 24"><path d="M4 5h12a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3z"/><path d="M8 9h7M8 13h5"/></svg>Classroom</button>
+  <button data-a="tab" data-v="plan"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>Timetable</button>
+</div></nav>
+<div id="sh"></div><div id="ov"></div><div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),D=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+COL=['#00B8E6','#3B82F6','#1DE9B6','#FFB547','#FF6B8A','#9B8CFF','#F97316','#84CC16'],OLDC=[['#4F46F0','#0A8A64','#E8960C','#D6303E','#0E8FD8','#B04FD8','#E0568B','#6B8E23'],['#7C3AED','#FF3D81','#F59E0B','#12B886','#22A6F5','#F97316','#C026D3','#65A30D']],DM={mon:1,tue:2,wed:3,thu:4,fri:5,sat:6,sun:0},
+ST={p:'Present',a:'Absent',c:'Cancelled',h:'Holiday'};
+let S={subjects:[],slots:[],rec:{},theme:''},V='today',dt=new Date(),cm=new Date(),draft=null,busy=false,first=true,lm='',det=null,xd=null,lk='',rsf=0,ctl,sample,dl,lim;
+let AC={list:[],cur:''};try{Object.assign(AC,JSON.parse(localStorage.getItem('hazri_ac')||'{}'))}catch(e){}
+if(!Array.isArray(AC.list))AC.list=[];if(AC.cur&&!AC.list.some(a=>a.id==AC.cur))AC.cur='';
+const dk=e=>'hazri1'+(e?':'+e:''),ldS=e=>{try{return JSON.parse(localStorage.getItem(dk(e))||'null')}catch(x){return null}};
+try{Object.assign(S,ldS(AC.cur)||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(dk(AC.cur),JSON.stringify(S))}catch(e){}},saveAC=()=>{try{localStorage.setItem('hazri_ac',JSON.stringify(AC))}catch(e){}};
+const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),uid=()=>Math.random().toString(36).slice(2,9);
+const sub=id=>S.subjects.find(x=>x.id==id)||{name:'?',c:'#888',t:75};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nt=s=>{const m=String(s||'').match(/(\d{1,2})[:.](\d{2})/);return m?pad(+m[1])+':'+m[2]:''};
+const norm=r=>({subject:String(r.subject||'').trim(),day:DM[String(r.day||'').slice(0,3).toLowerCase()]??1,start:nt(r.start),end:nt(r.end),room:String(r.room||'').trim(),teacher:String(r.teacher||'').trim(),grp:String(r.group||'').trim().toUpperCase()});
+const blank=()=>({subject:'',day:dt.getDay(),start:'',end:'',room:'',teacher:'',grp:''});
+const toast=m=>{const t=$('#toast');t.textContent=m;t.className='show';clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',Math.max(2800,Math.min(9000,String(m).length*65)))};
+const apply=()=>{if(S.theme)document.documentElement.dataset.theme=S.theme};apply();
+const slotsFor=d=>S.slots.filter(x=>x.day==d.getDay()).concat((S.extras||[]).filter(x=>x.date==ymd(d))).sort((a,b)=>a.start.localeCompare(b.start));
+
+function st(id){let p=0,a=0;for(const k in S.rec){const r=S.rec[k];if(id&&r.u!=id)continue;if(r.s=='p')p++;else if(r.s=='a')a++}(id?[sub(id)]:S.subjects).forEach(x=>{if(x.b1){p+=x.b0||0;a+=x.b1-(x.b0||0)}});return{p,a,n:p+a,pct:p+a?p/(p+a)*100:null}}
+function tip(id){const s=st(id),T=sub(id).t,t=T/100;if(!s.n)return{m:'No classes marked yet.',ok:true};
+ if(s.pct>=T){const k=Math.floor(s.p/t-s.n+1e-9);return{m:k>0?'You can miss '+k+' more '+(k>1?'classes':'class')+'.':'Do not miss any class, you are right on the line.',ok:true}}
+ return{m:'Attend the next '+Math.ceil((t*s.n-s.p)/(1-t)-1e-9)+' classes in a row.',ok:false}}
+const ring=(v,z,w,col,tr)=>{const r=(z-w)/2,c=2*Math.PI*r,o=c*(1-Math.min(v||0,100)/100),h=z/2;return `<svg width="${z}" height="${z}" viewBox="0 0 ${z} ${z}" style="--c:${c}" aria-hidden="true"><circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="${tr}" stroke-width="${w}"/><circle class="arc" cx="${h}" cy="${h}" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${o}" transform="rotate(-90 ${h} ${h})"/></svg>`};
+
+function hero(){const s=st();const W=[];S.subjects.forEach(x=>{const q=st(x.id);if(q.n&&q.pct<x.t)W.push({x,q})});const lo=W.length?Math.min(...W.map(z=>z.q.pct)):0,T=W.filter(z=>z.q.pct-lo<1e-9);
+ const m=!s.n?'Mark a class and your overall percentage will show up here.':T.length>1?'Lowest attendance, '+Math.round(lo)+'% each:<br>'+T.map(z=>'<b>'+esc(z.x.name)+'</b>: '+tip(z.x.id).m).join('<br>'):T.length?esc(T[0].x.name)+' is at '+Math.round(lo)+'%. '+tip(T[0].x.id).m:'Every subject is above its target. Keep it up.';
+ return `<section class="hero"><div class="rw">${ring(s.pct,112,12,'#fff','rgba(255,255,255,.25)')}<b>${s.n?Math.round(s.pct)+'%':'–'}</b></div><div><h2>Overall attendance</h2><p>${m}</p></div></section>`}
+
+function card(x){const k=ymd(dt),u=sub(x.sub),r=S.rec[k+'|'+x.id]?.s,tp=tip(x.sub),s=st(x.sub);
+ return `<article class="cls${r=='h'?' hol':''}" style="--c:${u.c}"><div class="tm"><b>${x.start}</b><span>${x.end||''}</span></div><div><h3>${esc(u.name)}</h3><p class="mu">${esc(x.room||'No room listed')}${x.grp?', '+esc(x.grp):''}</p>${x.teacher?`<p class="mu">${esc(x.teacher)}</p>`:''}${x.date?`<p class="mu">Extra class <button class="chip" data-a="xdel" data-i="${x.id}">Remove</button></p>`:''}</div><div class="bt">${['p','a','c'].map(v=>`<button class="b-${v}${r==v?' on'+(lm==k+'|'+x.id?' st':''):''}" data-a="mk" data-k="${k}" data-s="${x.id}" data-v="${v}" aria-pressed="${r==v}">${ST[v]}</button>`).join('')}</div><p class="tp${tp.ok?'':' bad'}">${r=='h'?'Holiday, not counted. ':''}${s.n?'<b>'+s.pct.toFixed(0)+'%</b> now. ':''}${tp.m}</p></article>`}
+
+function today(){const k=ymd(dt),sl=slotsFor(dt),isT=k==ymd(new Date()),xb='<button class="btn" style="width:100%;margin-top:10px" data-a="xnew">Add an extra class on this day</button>';
+ const h=`<div class="dn"><button data-a="day" data-v="-1" aria-label="Previous day">‹</button><div><b>${D[dt.getDay()]}, ${dt.getDate()} ${MON[dt.getMonth()]}</b>${isT?'':'<button class="chip" data-a="now">Back to today</button>'}</div><button data-a="day" data-v="1" aria-label="Next day">›</button></div>${wkstrip()}${hero()}`;
+ if(!S.slots.length&&!sl.length)return h+`<div class="empty"><h2>Add your timetable first</h2><p class="mu">Upload a screenshot or add classes yourself. Then you can mark them here every day.</p><button class="btn pri" data-a="tab" data-v="plan">Open timetable</button></div>${xb}`;
+ if(!sl.length)return h+`<div class="empty"><h2>No classes this day</h2><p class="mu">Take a break, or check another day.</p></div>${xb}`;
+ const all=sl.every(x=>S.rec[k+'|'+x.id]?.s=='h');
+ return h+sl.map(card).join('')+`<button class="btn" style="width:100%" data-a="hol" data-k="${k}">${all?'Remove holiday':'Day off? Mark the whole day as holiday'}</button>${xb}`}
+
+function cal(){const y=cm.getFullYear(),m=cm.getMonth(),n=new Date(y,m+1,0).getDate(),off=(new Date(y,m,1).getDay()+6)%7,tk=ymd(new Date()),pre=y+'-'+pad(m+1),dots={};let P=0,A=0;
+ for(const k in S.rec){const d=k.split('|')[0],s=S.rec[k].s;(dots[d]=dots[d]||{})[s]=1;if(d.startsWith(pre)){s=='p'&&P++;s=='a'&&A++}}
+ let c='';for(let i=0;i<off;i++)c+='<i></i>';
+ for(let d=1;d<=n;d++){const key=pre+'-'+pad(d),o=dots[key]||{},z=o.a?'d-bad':o.p?'d-ok':(o.h||o.c)?'d-mu':'';c+=`<button class="cd ${z}${key==tk?' td':''}" data-a="pick" data-d="${key}">${d}${z?'<s></s>':''}</button>`}
+ const subs={};for(const k in S.rec){if(k.split('|')[0].startsWith(pre)){const r=S.rec[k];if(r.s=='p'||r.s=='a'){(subs[r.u]=subs[r.u]||{p:0,a:0})[r.s]++}}}
+ const pc=P+A?Math.round(P/(P+A)*100)+'%':'–',ml=Object.keys(subs).map(id=>{const u=sub(id),q=subs[id],t=q.p+q.a;return `<div class="ms" style="--c:${u.c}"><div class="sh"><b>${esc(u.name)}</b><span class="mu">${q.p} of ${t} attended</span></div><div class="bar"><i style="width:${q.p/t*100}%"></i></div></div>`}).join('');
+ return `<div class="ca"><div class="cm"><button class="ib" data-a="mo" data-v="-1" aria-label="Previous month">‹</button><h2>${MON[m]} ${y}</h2><button class="ib" data-a="mo" data-v="1" aria-label="Next month">›</button></div><div class="cal">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<span>${x}</span>`).join('')}${c}</div><div class="lg"><span style="color:var(--ok)">● Present</span><span style="color:var(--bad)">● Absent</span><span>● Cancelled or holiday</span></div><p class="mu">Tap a day to see its classes.</p></div><aside class="cb"><div class="stx"><div class="sx g"><b>${P}</b><span>Present</span></div><div class="sx r"><b>${A}</b><span>Absent</span></div><div class="sx v"><b>${pc}</b><span>This month</span></div></div><section class="tr"><h3>${MON[m]} by subject</h3>${ml?`<div class="mlist">${ml}</div>`:'<p class="mu">Mark some classes and your subject-wise numbers for this month will appear here.</p>'}</section></aside>`}
+
+function trend(){const n=new Date(),mon=new Date(n.getFullYear(),n.getMonth(),n.getDate()-((n.getDay()+6)%7)),W=[];
+ for(let i=5;i>=0;i--){const a=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()-7*i),b=new Date(a.getFullYear(),a.getMonth(),a.getDate()+7),A=ymd(a),B=ymd(b);let p=0,q=0;
+  for(const k in S.rec){const d=k.split('|')[0];if(d>=A&&d<B){const s=S.rec[k].s;s=='p'&&p++;s=='a'&&q++}}W.push({l:a.getDate()+' '+MON[a.getMonth()],v:p+q?p/(p+q)*100:null})}
+ return `<section class="tr"><h3>Last 6 weeks</h3><div class="bars">${W.map(w=>`<div><div class="bw"><i style="height:${w.v??4}%" class="${w.v==null?'nil':w.v<75?'lo':''}"></i></div><span>${w.v==null?'–':Math.round(w.v)+'%'}</span><em>${w.l}</em></div>`).join('')}</div></section>`}
+
+function subj(){if(!S.subjects.length)return `<div class="empty"><h2>No subjects yet</h2><p class="mu">Subjects will appear here once you add a timetable.</p><button class="btn pri" data-a="tab" data-v="plan">Open timetable</button></div>`;
+ return trend()+S.subjects.map(x=>{const s=st(x.id),tp=tip(x.id);return `<article class="sb" style="--c:${x.c}"><div class="sh"><h3>${esc(x.name)}</h3><b class="${s.n&&!tp.ok?'bad':''}">${s.n?s.pct.toFixed(1)+'%':'–'}</b></div><div class="bar"><i style="width:${s.pct||0}%"></i><u style="left:${x.t}%" title="Target"></u></div><p class="mu" style="margin:0">${s.p} present, ${s.a} absent. ${tp.m}</p><div class="tg">Target <button data-a="tg" data-i="${x.id}" data-v="-5" aria-label="Lower target">−</button><b>${x.t}%</b><button data-a="tg" data-i="${x.id}" data-v="5" aria-label="Raise target">+</button><button class="btn sm" data-a="sdet" data-i="${x.id}" style="margin-left:auto">Details</button></div></article>`}).join('')}
+
+function plan(){const ok=(sample&&lim&&lim.images)||!!gk();
+ let a=`<section class="up"><h2>Add your timetable</h2><p class="mu">Take a photo of your timetable or upload a screenshot. AI reads the classes and you review them before saving.</p><div class="ac3">${ok?'<label class="btn pri"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Take photo<input type="file" class="vh" id="fc" accept="image/*" capture="environment"></label><label class="btn pri alt"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Upload image<input type="file" class="vh" id="f" accept="image/*"></label>':''}<button class="btn" data-a="new"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Add manually</button></div>${ok?'<div class="drop" id="drop">You can also drag an image here or paste it with Ctrl+V</div>':'<p class="mu">To read pictures, add your free Gemini API key below. You can also add classes manually.</p>'}</section>`;
+ if(!(sample&&lim&&lim.images))a+=keycard();a+=ntcard();a+=instcard();
+ let b='';
+ [1,2,3,4,5,6,0].forEach(d=>{const l=S.slots.filter(x=>x.day==d).sort((q,w)=>q.start.localeCompare(w.start));if(l.length)b+=`<section class="dcard"><h3 class="dh">${D[d]}</h3>`+l.map(x=>`<div class="pr" style="--c:${sub(x.sub).c}"><i class="dot"></i><div><b>${x.start}${x.end?' to '+x.end:''}</b><p class="mu">${esc(sub(x.sub).name)}${x.room?', '+esc(x.room):''}${x.grp?', '+esc(x.grp):''}</p></div><button class="btn sm" data-a="del" data-i="${x.id}" aria-label="Delete class">Delete</button></div>`).join('')+'</section>'});
+ if(!b)b='<div class="empty"><h2>Your week will show up here</h2><p class="mu">Add a photo of your timetable and every class is listed day by day in this space.</p></div>';
+ return `<div class="pa">${a}</div><div class="pb"><div class="pbh"><h3>Weekly timetable</h3>${S.slots.length?`<span class="tag done">${S.slots.length} ${S.slots.length>1?'classes':'class'}</span>`:''}</div><div class="dgrid">${b}</div></div><div class="ac pz"><button class="btn" data-a="exp">Attendance export (CSV)</button><button class="btn${rsf?' bad':''}" data-a="rs">${rsf?'Sure? Tap again':'Reset all data'}</button></div>`}
+
+function detail(){const u=sub(det),s=st(det),tp=tip(det),R=[];for(const k in S.rec){const r=S.rec[k];if(r.u==det&&r.s!='h')R.push(k)}R.sort().reverse();
+ return `<div class="sheet" data-a="close"><div role="dialog" aria-label="${esc(u.name)}"><h2>${esc(u.name)}</h2><div class="sh"><span class="mu">Target ${u.t}%</span><b class="${s.n&&!tp.ok?'bad':''}">${s.n?s.pct.toFixed(1)+'%':'–'}</b></div><div class="bar" style="--c:${u.c}"><i style="width:${s.pct||0}%"></i><u style="left:${u.t}%"></u></div><p class="${tp.ok?'mu':'bad'}">${s.p} present, ${s.a} absent, ${s.n} classes counted. ${tp.m}</p><h3 class="dh">Before you started using OnTime</h3><p class="mu" style="margin:0 0 8px">Enter your earlier attendance for this subject so the percentage is correct.</p><div class="row" style="grid-template-columns:1fr 1fr"><label class="mu">Classes attended<input type="number" min="0" inputmode="numeric" data-bs="b0" value="${u.b0||0}"></label><label class="mu">Total classes held<input type="number" min="0" inputmode="numeric" data-bs="b1" value="${u.b1||0}"></label></div><h3 class="dh">History</h3>${R.length?R.slice(0,60).map(k=>{const r=S.rec[k],[y,m,z]=k.split('|')[0].split('-'),d=new Date(+y,m-1,+z),sl=S.slots.concat(S.extras||[]).find(x=>x.id==k.split('|')[1]);return `<div class="pr"><div><b>${D[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]}</b><p class="mu">${sl?sl.start+(sl.grp?', '+esc(sl.grp):''):''}</p></div><div class="mini">${['p','a','c'].map(v=>`<button class="b-${v}${r.s==v?' on':''}" data-a="hs" data-k="${k}" data-v="${v}" aria-label="${ST[v]}">${ST[v][0]}</button>`).join('')}</div></div>`}).join(''):'<p class="mu">No classes marked yet.</p>'}<div class="ac"><button class="btn pri" data-a="close">Done</button></div></div></div>`}
+function xsheet(){return `<div class="sheet" data-a="close"><div role="dialog" aria-label="Extra class"><h2>Extra class on ${D[dt.getDay()]}, ${dt.getDate()} ${MON[dt.getMonth()]}</h2><p class="mu">Use this when a class is held that is not in your timetable. It counts only for this day.</p><datalist id="sl">${S.subjects.map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist><div class="row"><input class="s3" placeholder="Subject, e.g. Maths" list="sl" data-x="subject" value="${esc(xd.subject)}"><input type="time" data-x="start" value="${xd.start}" aria-label="Start"><input type="time" data-x="end" value="${xd.end}" aria-label="End"><input placeholder="Room" data-x="room" value="${esc(xd.room)}"></div><div class="ac"><button class="btn" data-a="close">Cancel</button><button class="btn pri" data-a="xsave">Add class</button></div></div></div>`}
+function sheet(){if(xd)return xsheet();if(det)return detail();if(tut)return tutsheet();if(accsh)return accsheet();if(!draft)return '';const ai=draft.src=='ai'||draft.src=='chat';
+ return `<div class="sheet" data-a="close"><div role="dialog" aria-label="Classes"><h2>${ai?'Review, then save':'Add a class'}</h2>${ai?'<p class="mu">AI can make mistakes. Please check names and times.</p>':''}${ai&&draft.img?`<img class="pv2" src="${draft.img}" alt="Your timetable photo" onerror="this.remove()">`:''}${(draft.groups||[]).length?`<label class="ck" style="display:block">My lab group<select id="mg"><option value="">Keep all groups</option>${draft.groups.map(g=>`<option${draft.mine==g?' selected':''}>${esc(g)}</option>`).join('')}</select></label><p class="mu">Classes of other groups (shown faded) will not be saved.</p>`:''}<datalist id="sl">${S.subjects.map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist>${draft.rows.map((r,i)=>`<div class="row" data-i="${i}"${draft.mine&&r.grp&&r.grp!=draft.mine?' style="opacity:.4"':''}><input class="s3" placeholder="Subject, e.g. Maths" list="sl" data-f="subject" value="${esc(r.subject)}"><input class="s3" placeholder="Teacher" data-f="teacher" value="${esc(r.teacher||'')}"><select data-f="day" aria-label="Day">${[1,2,3,4,5,6,0].map(d=>`<option value="${d}"${r.day==d?' selected':''}>${D[d]}</option>`).join('')}</select><input type="time" data-f="start" value="${r.start}" aria-label="Start"><input type="time" data-f="end" value="${r.end}" aria-label="End"><input placeholder="Room" data-f="room" value="${esc(r.room)}"><input placeholder="Group, e.g. GPA" data-f="grp" value="${esc(r.grp||'')}"><button class="btn sm" data-a="rm" data-i="${i}">Remove</button></div>`).join('')}<button class="btn" data-a="addrow">Add another class</button>${draft.src=='ai'&&S.slots.length?'<label class="ck"><input type="checkbox" id="rep" checked> Replace my old timetable</label>':''}<div class="ac"><button class="btn" data-a="cancel">Cancel</button><button class="btn pri" data-a="commit">Save</button></div></div></div>`}
+
+const gk=()=>{try{return localStorage.getItem('hazri_gk')||''}catch(e){return ''}};
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone,isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+let lsk='',lp=null,ip=null;
+function keycard(){const k=gk();return `<section class="up"><h2>Gemini API key</h2><p class="mu">Screenshot reading uses Google Gemini. Get a free key in about a minute. It is saved only in this browser.</p><div class="ac" style="margin:12px 0 0"><button class="btn pri pulse" data-a="tutor">See how to get a key</button><a class="btn" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Open AI Studio</a></div><div class="row" style="grid-template-columns:1fr auto"><input type="password" id="gk" placeholder="${k?'Key saved. Paste to replace':'Paste key here'}" autocomplete="off"><button class="btn sm" data-a="gks">Save</button></div>${k?'<button class="btn sm bad" data-a="gkx">Remove key</button>':''}</section>`}
+function instcard(){if(standalone())return '';return `<section class="up"><h2>Add to home screen</h2><p class="mu">${ip?'Install OnTime like an app and open it from your home screen.':isIOS?'Tap the Share button, then Add to Home Screen.':'Open the browser menu and tap Install app or Add to Home screen.'}</p>${ip?'<div class="ac"><button class="btn pri" data-a="inst">Install OnTime</button></div>':''}</section>`}
+function cnt(){const b=document.querySelector('.rw b');if(!b)return;const t=parseInt(b.textContent);if(isNaN(t)){lp=null;return}const f=lp==null?0:lp;lp=t;if(f==t||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const arc=b.parentNode.querySelector('.arc'),c=arc?parseFloat(arc.getAttribute('stroke-dasharray')):0,fin=arc?arc.getAttribute('stroke-dashoffset'):0,anim=arc&&!$('#main').classList.contains('enter')&&!$('#app').classList.contains('first'),t0=performance.now();
+ (function s(n){const p=Math.min(1,(n-t0)/700),e=1-Math.pow(1-p,3),v=f+(t-f)*e;b.textContent=Math.round(v)+'%';if(anim)arc.setAttribute('stroke-dashoffset',p<1?c*(1-v/100):fin);if(p<1)requestAnimationFrame(s)})(t0)}
+// ---- Google sign-in + Classroom ----
+const CLIENT_ID=String(window.ONTIME_CLIENT_ID||'').trim();
+const SC=['openid','email','profile','https://www.googleapis.com/auth/classroom.courses.readonly','https://www.googleapis.com/auth/classroom.coursework.me.readonly','https://www.googleapis.com/auth/classroom.student-submissions.me.readonly','https://www.googleapis.com/auth/classroom.announcements.readonly','https://www.googleapis.com/auth/classroom.courseworkmaterials.readonly'].join(' ');
+let tut=false,tp=0,tmr=0,accsh=false,CR=null,crFor=null,crBusy=false,crErr='',crf='todo',crc='',TK={};
+try{TK=JSON.parse(sessionStorage.getItem('hazri_tk')||'{}')}catch(e){}
+const saveTK=()=>{try{sessionStorage.setItem('hazri_tk',JSON.stringify(TK))}catch(e){}},acc=()=>AC.list.find(a=>a.id==AC.cur),tokOK=e=>TK[e]&&TK[e].x>Date.now()+60000;
+const safe=u=>/^https:\/\/classroom\.google\.com\//.test(u||'')?u:'';
+const GER={noid:'Google sign-in is not set up yet.',gsi:'Google sign-in could not load. Check your internet.',popup_failed_to_open:'The sign-in popup was blocked. Allow popups and try again.',popup_closed:'Sign-in was cancelled.',access_denied:'Permission was not given. Your school may not allow this app.',denied:'Sign-in failed. Try again.',auth:'Session expired. Tap Sync to sign in again.',forbidden:'Classroom did not allow access. Sign in again and tick every permission.',rate:'Too many requests. Try again in a while.'};
+const emsg=c=>GER[c]||'Something went wrong. Please try again.';
+const USVG='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';
+const PTT={today:['Today','Mark each class as you go'],cal:['Calendar','Your attendance, day by day'],subj:['Subjects','Targets and bunk calculator'],room:['Classroom','Assignments, materials and news'],plan:['Timetable','Classes, AI key and your data']};
+function fixPls(){document.querySelectorAll('.pls').forEach(r=>{if(r.scrollWidth<=r.clientWidth+2)return;const b=r.querySelector('.pl.on');if(b)r.scrollLeft=Math.max(0,b.offsetLeft-(r.clientWidth-b.offsetWidth)/2)})}
+document.addEventListener('wheel',e=>{const r=e.target.closest&&e.target.closest('.pls');if(!r||r.scrollWidth<=r.clientWidth+2||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;const m=r.scrollWidth-r.clientWidth;if((e.deltaY>0&&r.scrollLeft<m-1)||(e.deltaY<0&&r.scrollLeft>0)){r.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+function wkstrip(){const n=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()),mon=new Date(n.getFullYear(),n.getMonth(),n.getDate()-((n.getDay()+6)%7)),sel=ymd(dt),tk=ymd(new Date()),dots={};
+ for(const k in S.rec){const d=k.split('|')[0],q=S.rec[k].s;(dots[d]=dots[d]||{})[q]=1}
+ let h='';for(let i=0;i<7;i++){const d=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i),key=ymd(d),o=dots[key]||{},z=o.a?'d-bad':o.p?'d-ok':(o.h||o.c)?'d-mu':'';
+  h+=`<button class="wd${key==sel?' on':''}${key==tk?' td':''} ${z}" data-a="pick" data-d="${key}" aria-label="${D[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}"><span>${D[d.getDay()]}</span><b>${d.getDate()}</b>${z?'<s></s>':''}</button>`}
+ return `<div class="wk">${h}</div>`}
+function hdr(){const t=PTT[V]||PTT.today,e1=$('#ptt'),e2=$('#pts');if(e1){e1.textContent=t[0];e2.textContent=t[1]}fixPls();const b=$('#ab'),a=acc();if(b)b.innerHTML=a?'<b style="color:var(--brand)">'+esc((a.name||a.id)[0].toUpperCase())+'</b>':USVG}
+function gtok(email,pick){return new Promise((res,rej)=>{
+ if(!CLIENT_ID)return rej({code:'noid'});
+ if(!window.google||!google.accounts||!google.accounts.oauth2)return rej({code:'gsi'});
+ try{google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SC,hint:email||undefined,prompt:pick===true?'select_account':(pick||''),
+  callback:r=>r&&r.access_token?res(r):rej({code:(r&&r.error)||'denied'}),
+  error_callback:e=>rej({code:(e&&e.type)||'popup'})}).requestAccessToken()}catch(e){rej({code:'gsi'})}})}
+const setTK=(id,r)=>{TK[id]={t:r.access_token,x:Date.now()+(+r.expires_in||3600)*1000};saveTK()};
+async function signIn(){try{const r=await gtok('',true);
+ if(!String(r.scope||'').includes('classroom.courses.readonly'))toast('Classroom permission was not given. Sign in again and tick all boxes.');
+ const u=await(await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+r.access_token}})).json();if(!u.email)throw{code:'denied'};
+ const id=u.email.toLowerCase();
+ if(!AC.list.length&&!ldS(id)){const g=ldS('');if(g&&((g.slots||[]).length||(g.subjects||[]).length||Object.keys(g.rec||{}).length))try{localStorage.setItem(dk(id),JSON.stringify(g))}catch(e){}}
+ const o=AC.list.find(a=>a.id==id);if(o)o.name=u.name||o.name;else AC.list.push({id,name:u.name||id});
+ setTK(id,r);switchTo(id,true)}catch(e){toast(emsg(e&&e.code))}}
+function switchTo(id,fresh){const th=S.theme;AC.cur=id||'';saveAC();S={subjects:[],slots:[],rec:{},theme:''};Object.assign(S,ldS(AC.cur)||{});if(th)S.theme=th;apply();save();
+ CR=null;crFor=null;crBusy=false;crErr='';crc='';crf='todo';accsh=false;draft=null;det=null;xd=null;dt=new Date();if(fresh)V='room';render();if(V=='room')autoSync()}
+function signOut(id){const t=TK[id];if(t&&window.google&&google.accounts)try{google.accounts.oauth2.revoke(t.t,()=>{})}catch(e){}
+ delete TK[id];saveTK();try{localStorage.removeItem('hazri_cr:'+id)}catch(e){}AC.list=AC.list.filter(a=>a.id!=id);saveAC();
+ if(AC.cur==id)switchTo('');else render();toast('Signed out. Attendance stays on this device.')}
+async function api(path,tok){const r=await fetch('https://classroom.googleapis.com/v1/'+path,{headers:{Authorization:'Bearer '+tok}});
+ if(r.status==401)throw{code:'auth'};if(r.status==403){let m='';try{m=((await r.json()).error||{}).message||''}catch(e){}throw{code:'forbidden',detail:m.slice(0,160)}}if(r.status==429)throw{code:'rate'};if(!r.ok)throw{code:'http'+r.status};return r.json()}
+async function pages(path,key,tok){let out=[],pt='';do{const j=await api(path+(path.includes('?')?'&':'?')+'pageSize=100'+(pt?'&pageToken='+encodeURIComponent(pt):''),tok);out=out.concat(j[key]||[]);pt=j.nextPageToken||''}while(pt&&out.length<2000);return out}
+const dueOf=x=>{const d=x.dueDate;if(!d||!d.year)return null;const t=x.dueTime;return t?Date.UTC(d.year,d.month-1,d.day,t.hours||0,t.minutes||0):new Date(d.year,d.month-1,d.day,23,59).getTime()};
+const cwS=w=>w.st=='RETURNED'||w.st=='TURNED_IN'?'done':(w.due&&w.due<Date.now()?'miss':'todo');
+function loadCR(){if(crFor===AC.cur)return;crFor=AC.cur;CR=null;try{CR=JSON.parse(localStorage.getItem('hazri_cr:'+AC.cur)||'null')}catch(e){}}
+function autoSync(){const a=acc();if(!a||crBusy||!CLIENT_ID)return;loadCR();if(tokOK(a.id)&&(!CR||!CR.mats||Date.now()-CR.t>600000))sync()}
+async function sync(){const a=acc();if(!a||crBusy)return;crBusy=true;crErr='';render();
+ try{if(!tokOK(a.id))setTK(a.id,await gtok(a.id,false));
+  const tok=TK[a.id].t,cs=await pages('courses?studentId=me&courseStates=ACTIVE','courses',tok),work=[],ann=[],mats=[];let bad=0,matBad=0,lastE=null;
+  const courses=cs.map((c,i)=>({id:c.id,name:c.name||'Course',c:COL[i%8]}));
+  await Promise.all(courses.map(async c=>{
+   const[w,s,n,m]=await Promise.allSettled([pages('courses/'+c.id+'/courseWork','courseWork',tok),pages('courses/'+c.id+'/courseWork/-/studentSubmissions?userId=me','studentSubmissions',tok),api('courses/'+c.id+'/announcements?pageSize=15',tok),pages('courses/'+c.id+'/courseWorkMaterials','courseWorkMaterial',tok)]);
+   if(w.status=='fulfilled'){const sm={};(s.status=='fulfilled'?s.value:[]).forEach(x=>sm[x.courseWorkId]=x);
+    w.value.forEach(x=>{if(x.workType=='MATERIAL')return;const q=sm[x.id]||{};work.push({id:c.id+'|'+x.id,cid:c.id,title:x.title||'Untitled',desc:x.description||'',at:atts(x),due:dueOf(x),link:x.alternateLink||'',st:q.state||'',late:!!q.late,gr:q.assignedGrade,max:x.maxPoints})})}
+   else{if(w.reason&&w.reason.code=='auth')throw w.reason;bad++;lastE=w.reason}
+   if(n.status=='fulfilled')(n.value.announcements||[]).forEach(x=>ann.push({id:x.id,cid:c.id,at:atts(x),text:x.text||'',time:x.updateTime||x.creationTime||'',link:x.alternateLink||''}))
+   if(m.status=='fulfilled')m.value.forEach(x=>mats.push({id:c.id+'|'+x.id,cid:c.id,title:x.title||'Material',desc:x.description||'',at:atts(x),time:x.updateTime||x.creationTime||'',link:x.alternateLink||''}));else matBad++}));
+  if(courses.length&&bad==courses.length)throw lastE||{code:'forbidden'};
+  const data={t:Date.now(),courses,work,ann,mats,nomat:courses.length>0&&matBad==courses.length};try{localStorage.setItem('hazri_cr:'+a.id,JSON.stringify(data))}catch(e){}if(AC.cur==a.id){CR=data;crFor=a.id}
+ }catch(e){if(AC.cur==a.id)crErr=emsg(e&&e.code)+(e&&e.detail?' ('+e.detail+')':'');if(e&&e.code=='auth'){delete TK[a.id];saveTK()}}
+ crBusy=false;if(AC.cur==a.id)render()}
+const dtx=t=>{if(!t)return 'No due date';const d=new Date(t),h=d.getHours();return D[d.getDay()]+', '+d.getDate()+' '+MON[d.getMonth()]+', '+((h%12)||12)+':'+pad(d.getMinutes())+' '+(h<12?'AM':'PM')};
+const rel=t=>{const h=(t-Date.now())/36e5;if(h<0){const d=Math.floor(-h/24);return d<1?'overdue':d+(d>1?' days':' day')+' late'}if(h<24)return 'due in '+Math.max(1,Math.round(h))+' h';const d=Math.round(h/24);return 'due in '+d+(d>1?' days':' day')};
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<2880?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
+const safeU=u=>/^https:\/\//i.test(u||'')?u:'';
+const attOf=m=>{const d=m&&m.driveFile&&m.driveFile.driveFile,y=m&&m.youtubeVideo,l=m&&m.link,f=m&&m.form;return d?{k:'File',t:d.title,u:d.alternateLink}:y?{k:'Video',t:y.title,u:y.alternateLink}:l?{k:'Link',t:l.title||l.url,u:l.url}:f?{k:'Form',t:f.title,u:f.formUrl}:null};
+const atts=x=>(x.materials||[]).map(attOf).filter(Boolean);
+const attH=L=>(L||[]).filter(a=>safeU(a.u)).map(a=>`<a class="att" href="${esc(safeU(a.u))}" target="_blank" rel="noopener noreferrer"><i class="ak k-${esc(a.k)}">${esc(a.k)}</i><span>${esc(a.t||'Attachment')}</span></a>`).join('');
+const fdt=t=>{const d=new Date(t);return isNaN(d)?'':d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()};
+const grp=w=>{if(!w.due)return 'No due date';const d0=new Date();d0.setHours(0,0,0,0);const dd=Math.floor((w.due-d0.getTime())/864e5);return dd<=0?'Today':dd==1?'Tomorrow':dd<7?'This week':'Later'};
+async function regrant(){const a=acc();if(!a)return;try{setTK(a.id,await gtok(a.id,'consent'));sync()}catch(e){toast(emsg(e&&e.code))}}
+function room(){
+ if(!CLIENT_ID)return '<div class="empty"><h2>Classroom is not set up</h2><p class="mu">The app owner needs to add a Google Client ID in config.js. Then sign-in will work here.</p></div>';
+ const a=acc();
+ if(!a)return '<div class="empty"><h2>Connect Google Classroom</h2><p class="mu">Sign in with your Google account to see assignments, due dates, materials and announcements.</p><button class="btn pri" data-a="signin">Sign in with Google</button></div>';
+ loadCR();
+ const syn=`<button class="syn${crBusy?' busy':''}" data-a="sync" aria-label="Sync"${crBusy?' disabled':''}><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></button>`;
+ const er=crErr?`<div class="note bad"><span>${esc(crErr)}</span></div>`:'';
+ const head=(pc,tot,sub)=>`<section class="crh"><div class="crr">${ring(tot?pc:0,84,10,'#fff','rgba(255,255,255,.25)')}<b>${tot?pc+'%':'–'}</b></div><div class="crt"><h2>${esc(a.name||a.id)}</h2><p>${esc(a.id)}</p><p>${sub}</p></div>${syn}</section>`;
+ if(!CR)return '<aside class="side">'+head(0,0,crBusy?'Loading your classes...':'Tap sync to load')+er+'</aside>'+(crBusy?'<div class="lst"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>':'<div class="empty"><h2>No data yet</h2><p class="mu">Tap the sync button.</p></div>');
+ const fl=L=>crc?(L||[]).filter(x=>x.cid==crc):(L||[]);
+ const W={todo:[],miss:[],done:[]};fl(CR.work).forEach(w=>W[cwS(w)].push(w));
+ W.todo.sort((x,y)=>(x.due||9e15)-(y.due||9e15));W.miss.sort((x,y)=>y.due-x.due);W.done.sort((x,y)=>(y.due||0)-(x.due||0));
+ const byT=(x,y)=>String(y.time).localeCompare(String(x.time)),MA=fl(CR.mats).sort(byT),NA=fl(CR.ann).sort(byT);
+ const cn=id=>CR.courses.find(c=>c.id==id)||{name:'Course',c:'#888'};
+ let n=0;const I=()=>'--i:'+(n++);
+ const chip=c=>`<span class="cc"><i style="background:${c.c}"></i><span>${esc(c.name)}</span></span>`;
+ const ol=l=>safe(l)?`<a class="ol" href="${esc(safe(l))}" target="_blank" rel="noopener">Open in Classroom</a>`:'';
+ const E=(t,x)=>`<div class="empty"><h2>${t}</h2><p class="mu">${x}</p></div>`;
+ const wcard=w=>{const c=cn(w.cid),k=cwS(w),b=w.st=='RETURNED'?'Returned'+(w.gr!=null&&w.max?' '+w.gr+'/'+w.max:''):w.st=='TURNED_IN'?'Turned in'+(w.late?' late':''):k=='miss'?'Missing':'Assigned',h=w.due?(w.due-Date.now())/36e5:99,cls=k=='done'||!w.due?'':h<0?' bad':h<24?' warn':'',ds=(w.desc||'').trim(),at=attH(w.at);
+  return `<article class="cw" style="--c:${c.c};${I()}"><div class="top2">${chip(c)}<span class="tag ${k}">${esc(b)}</span></div><h3>${esc(w.title)}</h3><span class="dp${cls}">${dtx(w.due)}${w.due&&k!='done'?' · '+rel(w.due):''}</span>${ds||at?`<details class="dt"><summary>Details</summary>${ds?`<p class="an">${esc(ds.slice(0,800))}${ds.length>800?'...':''}</p>`:''}${at?`<div class="ats">${at}</div>`:''}</details>`:''}${ol(w.link)}</article>`};
+ const mcard=x=>{const c=cn(x.cid),ds=(x.desc||'').trim(),at=attH(x.at);return `<article class="cw" style="--c:${c.c};${I()}"><div class="top2">${chip(c)}<span class="tag">${fdt(x.time)}</span></div><h3>${esc(x.title)}</h3>${ds?`<p class="an">${esc(ds.slice(0,300))}${ds.length>300?'...':''}</p>`:''}${at?`<div class="ats">${at}</div>`:''}${ol(x.link)}</article>`};
+ const ncard=x=>{const c=cn(x.cid),tx=(x.text||'').trim()||'(No text)',at=attH(x.at);return `<article class="cw" style="--c:${c.c};${I()}"><div class="top2">${chip(c)}<span class="tag">${fdt(x.time)}</span></div><p class="an" style="margin-top:8px">${esc(tx.slice(0,400))}${tx.length>400?'...':''}</p>${at?`<div class="ats">${at}</div>`:''}${ol(x.link)}</article>`};
+ let body='';
+ if(crf=='todo'){let last='';body=W.todo.length?W.todo.map(w=>{const g=grp(w),h=g!=last?(last=g,`<h4 class="gh">${g}</h4>`):'';return h+wcard(w)}).join(''):E('All caught up','No pending work right now.')}
+ else if(crf=='miss'){body=W.miss.length?W.miss.map(w=>wcard(w)).join(''):E('Nothing missing','You have no overdue work.')}
+ else if(crf=='done'){body=W.done.length?W.done.map(w=>wcard(w)).join(''):E('Nothing here yet','Turned in work will show up here.')}
+ else if(crf=='mats'){body=(CR.nomat?'<div class="note"><span>Materials need one more permission.</span><button class="btn sm" data-a="rg">Allow</button></div>':'')+(MA.length?MA.slice(0,60).map(x=>mcard(x)).join(''):(CR.nomat?'':E('No materials','Posted class materials will show up here.')))}
+ else{body=NA.length?NA.slice(0,40).map(x=>ncard(x)).join(''):E('No announcements','Nothing posted yet.')}
+ const tot=W.todo.length+W.miss.length+W.done.length,pc=tot?Math.round(W.done.length/tot*100):0,soon=W.todo.filter(w=>w.due&&w.due-Date.now()<7*864e5).length;
+ const tabs=[['todo','To do',W.todo.length],['miss','Missing',W.miss.length],['done','Done',W.done.length],['mats','Materials',MA.length],['news','News',NA.length]];
+ const nc=CR.courses.length;
+ return '<aside class="side">'+head(pc,tot,nc+(nc==1?' course':' courses')+' · updated '+ago(CR.t))+er
+ +`<div class="stx"><button class="sx" data-a="crf" data-v="todo"><b>${W.todo.length}</b><span>To do</span></button><button class="sx" data-a="crf" data-v="todo"><b>${soon}</b><span>Due in 7 days</span></button><button class="sx${W.miss.length?' r':''}" data-a="crf" data-v="miss"><b>${W.miss.length}</b><span>Missing</span></button></div>`
+ +`<div class="pls">${tabs.map(([k,l,c])=>`<button class="pl${crf==k?' on':''}" data-a="crf" data-v="${k}">${l}<em>${c}</em></button>`).join('')}</div>`
+ +(nc>1?`<div class="pls cch"><button class="pl${crc?'':' on'}" data-a="crc" data-v="">All</button>${CR.courses.map(c=>`<button class="pl${crc==c.id?' on':''}" data-a="crc" data-v="${esc(c.id)}"><i style="width:9px;height:9px;border-radius:50%;background:${c.c};flex:none"></i><span>${esc(c.name)}</span></button>`).join('')}</div>`:'')
+ +'</aside>'+`<div class="lst">${body}</div>`}
+const TS=[
+ {t:'Open Google AI Studio',d:'Tap the button below, or type aistudio.google.com/apikey in your browser.'},
+ {t:'Sign in with Google',d:'Use any Google account. A normal Gmail works fine.'},
+ {t:'Create an API key',d:'Tap Create API key, then choose to create it in a new project.'},
+ {t:'Copy your key',d:'Tap Copy. The key starts with AIza. Keep it private and do not share it.'},
+ {t:'Paste it in OnTime',d:'Come back to OnTime, paste the key in the box and tap Save. You are done!'}];
+const FR='<rect class="f-sf s-ln" x="14" y="10" width="292" height="170" rx="14"/><circle cx="30" cy="26" r="4" fill="#FF6B6B"/><circle cx="44" cy="26" r="4" fill="#FFC145"/><circle cx="58" cy="26" r="4" fill="#3DDC97"/><rect class="f-bg" x="72" y="18" width="222" height="16" rx="8"/><text class="f-mut" x="82" y="29.5" font-size="9" font-family="ui-monospace,Menlo,monospace">aistudio.google.com/apikey</text>';
+const CUR=(sx,sy,ex,ey)=>`<g class="cur" style="--sx:${sx}px;--sy:${sy}px;--ex:${ex}px;--ey:${ey}px"><path d="M0 0V16L4.2 12.2L7 18.5L9.6 17.4L6.9 11.2H12.4Z" fill="#12152B" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></g>`;
+const RP=(x,y,d)=>`<circle class="rp" cx="${x}" cy="${y}" r="20" style="animation-delay:${d}s"/>`;
+const sv=b=>`<svg class="sv" viewBox="0 0 320 190" role="img" aria-hidden="true">${FR}${b}</svg>`;
+const SCN=[
+ ()=>sv(`<rect class="f-bg rv" x="80" y="19" width="212" height="14"/><g class="fi" style="--d:1.9s"><text class="f-ink" x="160" y="84" text-anchor="middle" font-size="17" font-weight="800">Google AI Studio</text><text class="f-mut" x="160" y="102" text-anchor="middle" font-size="9">Build with Gemini. Free to start.</text><rect class="f-br pu" x="112" y="118" width="96" height="28" rx="14"/><text class="f-onc" x="160" y="136" text-anchor="middle" font-size="10" font-weight="700">Get API key</text></g>`),
+ ()=>sv(`<g class="fi"><rect class="f-bg s-ln" x="86" y="46" width="148" height="126" rx="12"/><text class="f-ink" x="160" y="68" text-anchor="middle" font-size="10" font-weight="700">Choose an account</text><rect class="f-sf s-ln hl" x="98" y="80" width="124" height="32" rx="9"/><circle class="f-br" cx="115" cy="96" r="9"/><rect class="f-ln" x="131" y="90" width="64" height="6" rx="3"/><rect class="f-ln" x="131" y="100" width="46" height="5" rx="2.5"/><rect class="f-sf s-ln" x="98" y="120" width="124" height="32" rx="9"/><circle class="f-ok" cx="115" cy="136" r="9"/><rect class="f-ln" x="131" y="130" width="56" height="6" rx="3"/><rect class="f-ln" x="131" y="140" width="40" height="5" rx="2.5"/></g>${RP(150,92,1.9)}${CUR(284,176,150,92)}`),
+ ()=>sv(`<g class="fi"><text class="f-ink" x="34" y="62" font-size="12" font-weight="800">API keys</text><rect class="f-br" x="176" y="46" width="110" height="26" rx="13"/><text class="f-onc" x="231" y="63" text-anchor="middle" font-size="10" font-weight="700">+ Create API key</text><rect class="f-bg" x="34" y="90" width="252" height="22" rx="8"/><rect class="f-bg" x="34" y="118" width="252" height="22" rx="8"/><rect class="f-bg" x="34" y="146" width="252" height="22" rx="8"/></g>${RP(214,56,1.9)}<g class="fi" style="--d:2.5s"><rect class="dim" x="14" y="10" width="292" height="170" rx="14"/><rect class="f-sf s-ln" x="72" y="64" width="176" height="86" rx="12"/><text class="f-ink" x="160" y="88" text-anchor="middle" font-size="10" font-weight="700">Create key in new project</text><rect class="f-br pu" x="108" y="108" width="104" height="26" rx="13"/><text class="f-onc" x="160" y="125" text-anchor="middle" font-size="10" font-weight="700">Create</text></g>${CUR(284,176,214,56)}`),
+ ()=>sv(`<g class="fi"><text class="f-ink" x="34" y="62" font-size="12" font-weight="800">Your API key</text><rect class="f-bg s-ln" x="34" y="74" width="252" height="36" rx="10"/><text class="f-ink" x="46" y="96" font-size="10.5" font-family="ui-monospace,Menlo,monospace">AIzaSy••••••••••••••••••</text><rect class="f-br" x="232" y="81" width="46" height="22" rx="8"/><text class="f-onc" x="255" y="96" text-anchor="middle" font-size="9" font-weight="700">Copy</text></g><g class="fi" style="--d:2.2s"><rect class="f-ok" x="232" y="81" width="46" height="22" rx="8"/><text class="f-onc" x="255" y="96" text-anchor="middle" font-size="9" font-weight="700">Copied</text></g><g class="fi" style="--d:2.7s"><rect class="f-ln" x="34" y="126" width="252" height="34" rx="10" style="opacity:.6"/><text class="f-mut" x="46" y="147" font-size="9.5">Keep it private. Do not share this key.</text></g>${RP(246,84,1.9)}${CUR(284,176,246,84)}`),
+ ()=>sv(`<rect class="f-bg s-ln" x="34" y="48" width="252" height="120" rx="14"/><text class="f-ink" x="48" y="72" font-size="11" font-weight="800">Gemini API key</text><rect class="f-sf s-ln" x="48" y="82" width="156" height="28" rx="8"/><text class="f-ink" x="58" y="101" font-size="12">••••••••••••••••</text><rect class="f-sf rv" x="54" y="86" width="146" height="20" style="animation-delay:.5s;animation-duration:1.3s"/><rect class="f-br" x="214" y="82" width="60" height="28" rx="8"/><text class="f-onc" x="244" y="100" text-anchor="middle" font-size="10" font-weight="700">Save</text><g class="fi" style="--d:2.6s"><rect class="f-ok pu" x="48" y="126" width="128" height="26" rx="13"/><text class="f-onc" x="112" y="143" text-anchor="middle" font-size="10" font-weight="700">Key saved ✓</text></g>${RP(240,92,2.1)}${CUR(284,176,240,92)}`)];
+function tutsheet(){const n=TS.length,x=TS[tp],last=tp==n-1;
+ return `<div class="sheet" data-a="close"><div role="dialog" aria-label="How to get a free API key"><h2>Get your free key</h2><p class="mu" style="margin:4px 0 12px">Free to start. Takes about a minute.</p><div class="tv">${SCN[tp]()}</div><div class="tbar"><i></i></div><div class="tdots">${TS.map((q,i)=>`<button class="tdot${i==tp?' on':''}" data-a="tgo" data-v="${i}" aria-label="Step ${i+1}"></button>`).join('')}</div><h3 class="tt">${tp+1}. ${esc(x.t)}</h3><p class="mu" style="margin:4px 0 0">${esc(x.d)}</p><a class="btn pri" style="display:block;margin-top:14px" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Open Google AI Studio</a><div class="ac"><button class="btn"${tp?'':' disabled'} data-a="tgo" data-v="p">Back</button>${last?'<button class="btn" data-a="close">Done</button>':'<button class="btn" data-a="tgo" data-v="n">Next</button>'}</div></div></div>`}
+function tutDraw(){if(!tut)return;const h=$('#sh');h.innerHTML=sheet();const f=h.firstElementChild;if(f)f.classList.add('still')}
+function tutPlay(){clearInterval(tmr);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;tmr=setInterval(()=>{if(!tut){clearInterval(tmr);return}tp=(tp+1)%TS.length;tutDraw()},5200)}
+function accsheet(){return `<div class="sheet" data-a="close"><div role="dialog" aria-label="Accounts"><h2>Accounts</h2><p class="mu">Each account keeps its own attendance on this device.</p>
+ <div class="ar"><span class="av" style="background:var(--mut)">?</span><div style="flex:1;min-width:0"><b>Without sign-in</b><p class="mu" style="margin:0">Guest data on this device</p></div>${AC.cur?'<button class="btn sm" data-a="sw" data-e="">Switch</button>':'<span class="tag done">Active</span>'}</div>
+ ${AC.list.map(a=>`<div class="ar"><span class="av">${esc((a.name||a.id)[0].toUpperCase())}</span><div style="flex:1;min-width:0"><b>${esc(a.name||a.id)}</b><p class="mu" style="margin:0;overflow:hidden;text-overflow:ellipsis">${esc(a.id)}</p></div>${a.id==AC.cur?'<span class="tag done">Active</span>':`<button class="btn sm" data-a="sw" data-e="${esc(a.id)}">Switch</button>`}<button class="btn sm" data-a="so" data-e="${esc(a.id)}">Sign out</button></div>`).join('')}
+ ${CLIENT_ID?`<div class="ac"><button class="btn pri" data-a="signin">${AC.list.length?'Add another account':'Sign in with Google'}</button></div>`:'<p class="bad">Google sign-in is not set up yet (config.js).</p>'}<div class="ac"><button class="btn" data-a="close">Done</button></div></div></div>`}
+function mig(){(S.subjects||[]).forEach(u=>{for(const o of OLDC){const k=o.indexOf(u.c);if(k>=0){u.c=COL[k];break}}})}
+function render(){mig();$('#app').className=first?'first':'';const ek=V+'|'+ymd(dt)+'|'+cm.getMonth(),en=ek!=lk;lk=ek;$('#main').className='v-'+V+(en?' enter':'');$('#main').innerHTML=({today,cal,subj,room,plan})[V]();$('#sh').innerHTML=sheet();{const sk=xd?'x':det?'d':tut?'t':accsh?'a':draft?(draft.src||'m'):'',sw=$('#sh .sheet');if(sw&&sk==lsk)sw.classList.add('still');lsk=sk}
+ document.querySelectorAll('nav button').forEach(b=>b.dataset.v==V?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));first=false;lm='';cnt();hdr()}
+
+const PROMPT='Ye ek college ya school timetable ka screenshot hai. Har class ko ek JSON array item banao: {"day":"Mon","start":"09:00","end":"10:00","subject":"ICT 119","teacher":"Dr Sharma","room":"NBLT 101","group":""}. day sirf Mon, Tue, Wed, Thu, Fri, Sat ya Sun. Time 24-hour HH:MM. Agar end time ya room likha nahi hai to khali string do. Lunch aur break skip karo. Subject ka naam waisa hi rakho jaisa likha hai. Kuch guess mat karo. Extra rules: (1) subject is the course code such as ICT 119, keeping any T or P suffix as written. (2) teacher is the faculty name as written. (3) group is the short lab group code such as GPA, GPB, GPC or GPD taken from labels like ECE_I_SEC1_GPA; use an empty string when the class is for the whole section. (4) A cell that stretches across several time columns is ONE class: start at its first column and end at its last column. (5) Several stacked cells in the same time block are separate classes, so output each one. (6) Afternoon columns such as 1.30 or 3.30 mean 13:30 and 15:30; times from 8 to 11 are morning. (7) Skip empty cells and the title. Return only the JSON array.';
+const MSG={not_granted:'Claude was not allowed to read the image. You can add classes manually.',rate_limited:'Limit reached for now. Try again in a while.',image_rejected:'Could not read this image. Try another screenshot.',invalid_json:'Could not understand the timetable. Try a clearer screenshot.',empty:'No classes found in this image. Try a clearer screenshot.',refused:'Could not extract classes from this image.',bad_key:'Gemini did not accept the key or the request. Check your API key in Timetable.',network:'Could not reach Gemini. Check your internet. If you are viewing this inside a preview window, it blocks outside requests, so open index.html in your own browser or host it.'};
+async function shrink(f){try{const b=await createImageBitmap(f),k=Math.min(1,2000/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(x=>r(x||f),'image/jpeg',.88))}catch(e){return f}}
+const GMS=['gemini-flash-latest','gemini-2.5-flash','gemini-flash-lite-latest','gemini-2.5-flash-lite'];
+async function gem(blob,signal){
+ const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
+ let last={code:'image_rejected'};
+ for(const m of GMS){
+  for(const th of [1,0]){
+   const tc=new AbortController(),tm=setTimeout(()=>tc.abort(),40000),ab=()=>tc.abort();signal&&signal.addEventListener('abort',ab);
+   let r,to=0;
+   try{const gc={temperature:0,responseMimeType:'application/json'};if(th)gc.thinkingConfig={thinkingBudget:0};
+    r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',signal:tc.signal,headers:{'Content-Type':'application/json','x-goog-api-key':gk()},body:JSON.stringify({contents:[{parts:[{text:PROMPT},{inline_data:{mime_type:/^image\/(jpeg|png|webp|heic|heif)$/.test(blob.type)?blob.type:'image/jpeg',data:b64}}]}],generationConfig:gc})})}
+   catch(e){if(signal&&signal.aborted)throw{code:'cancelled'};if(e&&e.name=='AbortError')to=1;else throw{code:'network'}}
+   finally{clearTimeout(tm);signal&&signal.removeEventListener('abort',ab)}
+   if(to){last={code:'image_rejected',msg:'The model took too long'};break}
+   if(!r.ok){let msg='';try{msg=((await r.json()).error||{}).message||''}catch(e){}
+    if(r.status==400&&th&&!/api key/i.test(msg))continue;
+    if([404,429,500,503].includes(r.status)){if(r.status!=404||!last.msg)last={code:r.status==429?'rate_limited':'image_rejected',msg};break}
+    if(r.status==401||r.status==403||/api key/i.test(msg))throw{code:'bad_key',msg};
+    if(r.status==400){last={code:'image_rejected',msg};break}
+    throw{code:'image_rejected',msg}}
+   const j=await r.json(),t=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('');
+   try{return JSON.parse(t.replace(/^\s*```(?:json)?/i,'').replace(/```\s*$/,'').trim())}catch(e){throw{code:'invalid_json'}}}}
+ throw last}
+async function parse(f){if(busy)return;const viaC=!!(sample&&lim&&lim.images);if(!viaC&&!gk())return toast('Add your Gemini API key first.');busy=true;ctl=new AbortController();const pu=URL.createObjectURL(f);
+ $('#ov').innerHTML='<div class="ov"><div><img class="pv" src="'+pu+'" alt="" onerror="this.remove()"><div class="spin"></div><h3>Reading your timetable</h3><p class="mu">This can take 10 to 60 seconds.</p><button class="btn" data-a="stop">Stop</button></div></div>';
+ try{const img=await shrink(f),rows=viaC?await sample.json(PROMPT,{images:[img],modelTier:'default',signal:ctl.signal}):await gem(img,ctl.signal);
+  const list=(Array.isArray(rows)?rows:(rows&&rows.classes)||[]).map(norm).filter(r=>r.subject);if(!list.length)throw{code:'empty'};draft={src:'ai',img:pu,rows:list,mine:'',groups:[...new Set(list.map(r=>r.grp).filter(Boolean))].sort()}}
+ catch(e){if(e.code!='cancelled'){console.error('OnTime read error',e);toast((MSG[e.code]||'Something went wrong. Please try again.')+(e.msg?' ('+String(e.msg).slice(0,100)+')':''))}}
+ busy=false;$('#ov').innerHTML='';render()}
+function commit(){const rows=draft.rows.filter(r=>r.subject.trim()&&r.start&&(!draft.mine||!r.grp||r.grp==draft.mine));if(!rows.length)return toast('Each class needs a subject and a start time.');
+ const rp=$('#rep');if(rp&&rp.checked)S.slots=[];
+ rows.forEach(r=>{let u=S.subjects.find(x=>x.name.toLowerCase()==r.subject.trim().toLowerCase());if(!u){u={id:uid(),name:r.subject.trim(),c:COL[S.subjects.length%8],t:75};S.subjects.push(u)}S.slots.push({id:uid(),day:+r.day,start:r.start,end:r.end,room:(r.room||'').trim(),teacher:(r.teacher||'').trim(),grp:(r.grp||'').trim().toUpperCase(),sub:u.id})});
+ save();draft=null;render();toast(rows.length+(rows.length>1?' classes':' class')+' saved.')}
+async function exp(){const L=['Date,Subject,Status'];Object.keys(S.rec).sort().forEach(k=>{const r=S.rec[k];L.push(k.split('|')[0]+',"'+sub(r.u).name.replace(/"/g,'""')+'",'+ST[r.s])});
+ try{if(dl)await dl.save({filename:'ontime-attendance.csv',data:L.join('\n')});else{const u=URL.createObjectURL(new Blob([L.join('\n')],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download='ontime-attendance.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)}}catch(e){toast('The file was not saved.')}}
+function rs(){if(!rsf){rsf=1;render();setTimeout(()=>{rsf=0;V=='plan'&&!draft&&render()},4000)}else{S={subjects:[],slots:[],rec:{},theme:S.theme};save();rsf=0;render();toast('All data cleared.')}}
+function theme(){const cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');S.theme=cur=='dark'?'light':'dark';apply();save()}
+
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,d=el.dataset;if(a=='close'&&e.target!==el)return;
+ const A={story(){syOn()},syx(){syOff()},syskip(){syGo(SYS.length-1)},syre(){syGo(0)},chat(){chOn()},chclose(){if(el.classList.contains('sheet')&&e.target!==el)return;chOff()},chsend(){chSend()},chmic(){chMic()},chq(){chSend(d.t)},chclear(){chH=[];chRender()},chlang(){chLang=chLang=='en-IN'?'hi-IN':'en-IN';if(chListen&&chRec)try{chRec.stop()}catch(x){}const g=$('#chg');if(g)g.textContent=chLang=='hi-IN'?'हि':'EN';toast(chLang=='hi-IN'?'Voice language: Hindi':'Voice language: English')},nt(){ntToggle()},tab(){V=d.v;render();scrollTo(0,0);if(V=='room')autoSync()},day(){dt=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()+ +d.v);render()},now(){dt=new Date();render()},
+ mk(){const key=d.k+'|'+d.s,sl=S.slots.concat(S.extras||[]).find(x=>x.id==d.s);if(S.rec[key]?.s==d.v)delete S.rec[key];else{S.rec[key]={s:d.v,u:sl.sub};lm=key;try{navigator.vibrate&&navigator.vibrate(14)}catch(e){}}save();render()},
+ hol(){const sl=slotsFor(dt),all=sl.every(x=>S.rec[d.k+'|'+x.id]?.s=='h');sl.forEach(x=>{const k=d.k+'|'+x.id;all?delete S.rec[k]:S.rec[k]={s:'h',u:x.sub}});save();render()},
+ mo(){cm=new Date(cm.getFullYear(),cm.getMonth()+ +d.v,1);render()},pick(){const[y,m,z]=d.d.split('-');dt=new Date(+y,m-1,+z);V='today';render();scrollTo(0,0)},
+ tg(){const u=sub(d.i);u.t=Math.max(50,Math.min(95,u.t+ +d.v));save();render()},new(){draft={src:'man',rows:[blank()]};render()},addrow(){draft.rows.push(blank());render()},
+ rm(){draft.rows.splice(+d.i,1);if(!draft.rows.length)draft=null;render()},cancel(){draft=null;render()},close(){draft=null;det=null;xd=null;accsh=false;tut=false;clearInterval(tmr);render()},commit,
+ del(){S.slots=S.slots.filter(x=>x.id!=d.i);save();render()},sdet(){det=d.i;render()},xnew(){xd={subject:'',start:'',end:'',room:''};render()},xdel(){S.extras=(S.extras||[]).filter(x=>x.id!=d.i);for(const k in S.rec)if(k.endsWith('|'+d.i))delete S.rec[k];save();render()},xsave(){const n=(xd.subject||'').trim();if(!n||!xd.start)return toast('Add a subject and a start time.');let u=S.subjects.find(x=>x.name.toLowerCase()==n.toLowerCase());if(!u){u={id:uid(),name:n,c:COL[S.subjects.length%8],t:75};S.subjects.push(u)}(S.extras=S.extras||[]).push({id:uid(),date:ymd(dt),start:xd.start,end:xd.end,room:(xd.room||'').trim(),sub:u.id});save();xd=null;render();toast('Extra class added. Mark it below.')},hs(){const r=S.rec[d.k];if(!r)return;if(r.s==d.v)delete S.rec[d.k];else r.s=d.v;save();render()},exp,rs,theme,stop(){ctl&&ctl.abort()},acct(){accsh=true;render()},signin(){signIn()},sw(){switchTo(d.e)},so(){signOut(d.e)},sync(){sync()},crf(){crf=d.v;render()},crc(){crc=d.v;render()},rg(){regrant()},tutor(){tut=true;tp=0;render();tutPlay()},tgo(){const n=TS.length;tp=d.v=='n'?(tp+1)%n:d.v=='p'?(tp+n-1)%n:+d.v;tutDraw();tutPlay()},gks(){const v=($('#gk')||{}).value;if(!v||!v.trim())return toast('Paste your key first.');try{localStorage.setItem('hazri_gk',v.trim())}catch(e){}render();toast('Key saved on this device.')},gkx(){try{localStorage.removeItem('hazri_gk')}catch(e){}render();toast('Key removed.')},async inst(){if(ip){ip.prompt();try{await ip.userChoice}catch(e){}ip=null;$('#ib').hidden=true;render()}else toast(isIOS?'Tap Share, then Add to Home Screen.':'Use the browser menu, then Install app.')}};(A[a]||(()=>{}))()});
+document.addEventListener('input',e=>{const t=e.target,r=t.closest&&t.closest('.row');if(t.dataset.x&&xd)xd[t.dataset.x]=t.value;if(r&&t.dataset.f&&draft)draft.rows[+r.dataset.i][t.dataset.f]=t.value});
+document.addEventListener('change',e=>{if(e.target.dataset.nm){S.nt=Object.assign(S.nt||{},{m:+e.target.value});save();ntCheck();return}if(e.target.dataset.bs&&det){const u=sub(det),f=e.target.dataset.bs;u[f]=Math.max(0,Math.floor(+e.target.value||0));if((u.b0||0)>(u.b1||0)){f=='b0'?u.b1=u.b0:u.b0=u.b1}save();render();return}if(e.target.id=='mg'&&draft){draft.mine=e.target.value;render();return}if((e.target.id=='f'||e.target.id=='fc')&&e.target.files[0]){const f0=e.target.files[0];e.target.value='';pickImg(f0)}});
+
+function pickImg(f){if(!f)return;if(f.type&&!/^image\//.test(f.type))return toast('Please choose an image file (JPG, PNG or WebP).');parse(f)}
+document.addEventListener('paste',e=>{if(V!='plan'||draft||busy||det||xd)return;const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(i=>i.type&&i.type.startsWith('image/'));if(it){e.preventDefault();pickImg(it.getAsFile())}});
+document.addEventListener('dragover',e=>{if(V=='plan'&&!draft&&e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();const d=$('#drop');d&&d.classList.add('over')}});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget){const d=$('#drop');d&&d.classList.remove('over')}});
+document.addEventListener('drop',e=>{if(V!='plan'||draft)return;const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(!f)return;e.preventDefault();const d=$('#drop');d&&d.classList.remove('over');pickImg(f)});
+
+function ntOn(){return !!(S.nt&&S.nt.on&&'Notification' in window&&Notification.permission=='granted')}
+function ntcard(){
+ if(!('Notification' in window))return `<section class="up"><h2>Class reminders</h2><p class="mu">This browser does not support notifications.${isIOS&&!standalone()?' On iPhone, first add OnTime to the home screen and open it from there.':''}</p></section>`;
+ const on=ntOn(),m=(S.nt&&S.nt.m)||10;
+ return `<section class="up"><h2>Class reminders</h2><p class="mu">Get a reminder before each class, and a nudge to mark attendance after it. Reminders come while OnTime is open in your browser or installed on your phone.</p><div class="ac" style="margin:12px 0 0"><button class="btn${on?'':' pri'}" data-a="nt">${on?'Turn off reminders':'Turn on reminders'}</button></div>${on?`<div class="row" style="grid-template-columns:1fr"><label class="mu">Remind me before class<select data-nm>${[5,10,15,30].map(v=>`<option value="${v}"${m==v?' selected':''}>${v} minutes</option>`).join('')}</select></label></div>`:''}</section>`}
+async function ntToggle(){
+ if(!('Notification' in window))return toast('This browser does not support notifications.');
+ if(ntOn()){S.nt=Object.assign(S.nt||{},{on:false});save();render();return toast('Reminders turned off.')}
+ let p=Notification.permission;
+ if(p=='default'){try{p=await Notification.requestPermission()}catch(e){}}
+ if(p!='granted')return toast('Notifications are blocked. Allow them in your browser settings, then try again.');
+ S.nt=Object.assign({m:10},S.nt||{},{on:true});save();render();toast('Reminders are on.');
+ ntShow('Reminders are on','You will get a reminder before each class.','hazri-test');ntCheck()}
+async function ntShow(title,body,tag){
+ try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg){await reg.showNotification(title,{body,tag,icon:'icon-192.png'});return}}catch(e){}
+ try{new Notification(title,{body,tag})}catch(e){}}
+function ntCheck(){
+ if(!ntOn())return;
+ const now=new Date(),k=ymd(now),cur=now.getHours()*60+now.getMinutes(),m=S.nt.m||10;let sent={},ch=0;
+ try{sent=JSON.parse(localStorage.getItem('hazri_nf')||'{}')}catch(e){}
+ for(const q in sent)if(!q.includes('|'+k+'|')){delete sent[q];ch=1}
+ slotsFor(now).forEach(x=>{
+  const [h,mi]=String(x.start||'').split(':').map(Number);if(isNaN(h))return;
+  const st=h*60+mi,id=AC.cur+'|'+k+'|'+x.id,nm=sub(x.sub).name;
+  if(cur>=st-m&&cur<st&&!sent['b'+id]){sent['b'+id]=1;ch=1;ntShow(nm+' at '+x.start,(x.room?'Room '+x.room+'. ':'')+'Starts in '+(st-cur)+' min.','b'+id)}
+  if(x.end){const [eh,em]=String(x.end).split(':').map(Number),en=eh*60+em;
+   if(!isNaN(en)&&cur>=en&&cur<en+30&&!sent['a'+id]&&!S.rec[k+'|'+x.id]){sent['a'+id]=1;ch=1;ntShow('Mark your attendance',nm+' is over. Were you present?','a'+id)}}});
+ if(ch){try{localStorage.setItem('hazri_nf',JSON.stringify(sent))}catch(e){}}}
+setInterval(ntCheck,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ntCheck()});setTimeout(ntCheck,1500);
+
+let chH=[],chBusy=false,chListen=false,chLang='en-IN',chRec=null,chCtl=null;
+const CHQ=['Add Maths on Monday 9 to 10 in room 204','Add Physics lab on Tuesday and Thursday 2 to 4 pm','Why am I not getting reminders?','How is my attendance?'],
+CHMIC='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+function chOn(){
+ if($('#ch'))return;
+ const w=document.createElement('div');w.id='ch';w.className='sheet';w.dataset.a='chclose';
+ w.innerHTML=`<div role="dialog" aria-label="OnTime assistant"><div class="chh"><h2>Ask OnTime</h2><div style="display:flex;gap:8px"><button class="btn sm" data-a="chclear">Clear</button><button class="btn sm" data-a="chclose">Close</button></div></div><div class="chl" id="chl"></div><p class="mu" style="margin:0;font-size:13px">Your message and class list are sent to Google Gemini using your key.</p><div class="chr"><button class="ib" id="chm" data-a="chmic" aria-label="Speak">${CHMIC}</button><button class="ib" id="chg" data-a="chlang" aria-label="Voice language">${chLang=='hi-IN'?'हि':'EN'}</button><input id="chi" placeholder="Type or tap the mic" autocomplete="off" enterkeyhint="send"><button class="btn pri sm" data-a="chsend">Send</button></div></div>`;
+ document.body.appendChild(w);chRender();
+ if(matchMedia('(hover:hover)').matches)setTimeout(()=>{const i=$('#chi');i&&i.focus()},60)}
+function chOff(){try{chRec&&chRec.abort()}catch(e){}chListen=false;try{chCtl&&chCtl.abort()}catch(e){}chBusy=false;const w=$('#ch');if(w)w.remove()}
+function chRender(){const l=$('#chl');if(!l)return;
+ l.innerHTML=chH.length?chH.map(m=>`<div class="chb ${m.r=='user'?'u':m.e?'e':''}">${esc(m.t).replace(/\n/g,'<br>')}</div>`).join('')+(chBusy?'<div class="chb mu">Thinking…</div>':''):`<p class="mu" style="margin:0">Ask me for help, or tell me a class to add. You can type or use the mic.</p><div class="chs">${CHQ.map(q=>`<button class="btn sm" data-a="chq" data-t="${esc(q)}">${esc(q)}</button>`).join('')}</div>`;
+ l.scrollTop=l.scrollHeight}
+function chMicUI(){const b=$('#chm'),i=$('#chi');if(b){b.classList.toggle('on',chListen);b.setAttribute('aria-label',chListen?'Stop':'Speak')}if(i)i.placeholder=chListen?'Listening…':'Type or tap the mic'}
+function chMic(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR)return toast('Voice input is not supported in this browser. Try Chrome or Edge.');
+ if(chListen){try{chRec.stop()}catch(e){}return}
+ const r=new SR();chRec=r;r.lang=chLang;r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+ r.onstart=()=>{chListen=true;chMicUI()};
+ r.onresult=e=>{let t='';for(const x of e.results)t+=x[0].transcript;const i=$('#chi');if(i)i.value=t};
+ r.onerror=e=>{chListen=false;chMicUI();toast(e.error=='not-allowed'||e.error=='service-not-allowed'?'Microphone is blocked. Allow it in your browser settings.':e.error=='no-speech'?'I did not hear anything. Try again.':e.error=='aborted'?'':'Voice problem: '+e.error)};
+ r.onend=()=>{chListen=false;chMicUI();const i=$('#chi');if(i&&i.value.trim()&&!chBusy&&$('#ch'))chSend()};
+ try{r.start()}catch(e){}}
+async function gcall(payload,signal){
+ let last={code:'image_rejected'};
+ for(const m of GMS){
+  for(const th of [1,0]){
+   const tc=new AbortController(),tm=setTimeout(()=>tc.abort(),40000),ab=()=>tc.abort();signal&&signal.addEventListener('abort',ab);
+   let r,to=0;
+   try{const gc={temperature:.3,responseMimeType:'application/json'};if(th)gc.thinkingConfig={thinkingBudget:0};
+    r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',signal:tc.signal,headers:{'Content-Type':'application/json','x-goog-api-key':gk()},body:JSON.stringify(Object.assign({},payload,{generationConfig:gc}))})}
+   catch(e){if(signal&&signal.aborted)throw{code:'cancelled'};if(e&&e.name=='AbortError')to=1;else throw{code:'network'}}
+   finally{clearTimeout(tm);signal&&signal.removeEventListener('abort',ab)}
+   if(to){last={code:'image_rejected',msg:'The model took too long'};break}
+   if(!r.ok){let msg='';try{msg=((await r.json()).error||{}).message||''}catch(e){}
+    if(r.status==400&&th&&!/api key/i.test(msg))continue;
+    if([404,429,500,503].includes(r.status)){if(r.status!=404||!last.msg)last={code:r.status==429?'rate_limited':'image_rejected',msg};break}
+    if(r.status==401||r.status==403||/api key/i.test(msg))throw{code:'bad_key',msg};
+    if(r.status==400){last={code:'image_rejected',msg};break}
+    throw{code:'image_rejected',msg}}
+   const j=await r.json();return((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('')}}
+ throw last}
+function chSys(){
+ const n=new Date();let subs='none',sl='none';
+ try{subs=S.subjects.map(u=>{const q=st(u.id);return u.name+' '+(q&&q.n?q.pct.toFixed(0)+'%':'no data')+' (target '+u.t+'%)'}).join('; ')||'none'}catch(e){}
+ try{sl=S.slots.map(x=>D[x.day]+' '+x.start+(x.end?'-'+x.end:'')+' '+sub(x.sub).name+(x.room?' '+x.room:'')+(x.grp?' '+x.grp:'')).join('; ')||'none'}catch(e){}
+ return 'You are the helper inside OnTime, a student attendance and timetable web app. Reply in the same language the user writes (English, Hindi or Hinglish), in short and simple words. The user may speak, so the text can have small speech mistakes; guess the meaning.\n'+
+ 'Return ONLY a JSON object: {"reply":string,"classes":array}. Put items in "classes" ONLY when the user clearly asks to add one or more classes to the timetable; otherwise use []. Each item: {"day":"Mon"|"Tue"|"Wed"|"Thu"|"Fri"|"Sat"|"Sun","start":"HH:MM" in 24-hour,"end":"HH:MM" or "","subject":string,"teacher":string,"room":string,"group":string}. For several days make one item per day ("every weekday" means Mon to Fri). Convert spoken times to 24-hour (2 pm = 14:00). If am or pm is not said, times from 1 to 6 are afternoon and 7 to 11 are morning. If the day or the start time is missing, ask ONE short question in "reply" and keep "classes" []. Never invent a teacher or room; use empty strings. When you add classes, say briefly that you found them and that the user should check them and tap Save. Never say that anything is already saved.\n'+
+ 'For help questions use only these facts, and say you are not sure if the answer is not here:\n'+
+ '- To add a timetable: Timetable tab, take a photo or upload a screenshot, or tap Add manually. Reading pictures needs a free Gemini API key from aistudio.google.com/apikey, pasted in the Gemini API key card. The key stays only in this browser.\n'+
+ '- Class reminders: Timetable tab, Class reminders card, tap Turn on reminders and allow notifications. They work only while OnTime is open in the browser or installed as an app, and only on an https link. On iPhone, add OnTime to the home screen first.\n'+
+ '- "Limit reached" means the free Gemini limit is used up, so wait and try later. "did not accept the key" means the key should be checked.\n'+
+ '- Earlier attendance can be entered inside a subject details sheet, under "Before you started using OnTime".\n'+
+ '- Attendance export (CSV) and Reset all data are at the bottom of the Timetable tab.\n'+
+ '- Voice: tap the mic in this chat. The EN or हि button switches the voice language. It needs Chrome or Edge and microphone permission.\n'+
+ 'Now: '+n.toDateString()+', '+pad(n.getHours())+':'+pad(n.getMinutes())+'.\nSubjects with attendance: '+subs+'\nWeekly classes: '+sl}
+async function chSend(t){
+ const i=$('#chi');t=String(t||(i&&i.value)||'').trim();if(!t||chBusy)return;if(i)i.value='';
+ chH.push({r:'user',t});
+ if(!gk()){chH.push({r:'model',e:1,t:'Please add your free Gemini key first (Timetable tab, Gemini API key card). Then I can help.'});chRender();return}
+ chBusy=true;chCtl=new AbortController();chRender();
+ try{
+  const cs=[];chH.filter(m=>!m.e).slice(-12).forEach(m=>{const l=cs[cs.length-1];if(l&&l.role==m.r)l.parts[0].text+='\n'+m.t;else cs.push({role:m.r,parts:[{text:m.t}]})});
+  const txt=await gcall({systemInstruction:{parts:[{text:chSys()}]},contents:cs},chCtl.signal);
+  let o;try{o=JSON.parse(txt.replace(/^\s*```(?:json)?/i,'').replace(/```\s*$/,'').trim())}catch(e){o={reply:txt,classes:[]}}
+  const rows=(Array.isArray(o.classes)?o.classes:[]).map(norm).filter(r=>r.subject&&r.start);
+  chH.push({r:'model',t:String(o.reply||(rows.length?'Please check these classes and tap Save.':'Sorry, I did not understand. Please try again.'))});
+  chBusy=false;chRender();
+  if(rows.length){draft={src:'chat',rows,mine:'',groups:[...new Set(rows.map(r=>r.grp).filter(Boolean))].sort()};chOff();render()}
+ }catch(e){chBusy=false;if(e.code!='cancelled'){chH.push({r:'model',e:1,t:(MSG[e.code]||'Something went wrong. Please try again.')+(e.msg?' ('+String(e.msg).slice(0,100)+')':'')});chRender()}}}
+document.addEventListener('keydown',e=>{if($('#sy')){if(e.key=='Escape')syOff();return}if((e.key=='Enter'||e.key==' ')&&e.target&&e.target.dataset&&e.target.dataset.a=='story'){e.preventDefault();syOn();return}if(!$('#ch'))return;if(e.key=='Escape')chOff();else if(e.key=='Enter'&&e.target&&e.target.id=='chi'&&!e.isComposing){e.preventDefault();chSend()}});
+
+/* ===== OnTime story: tap the logo ===== */
+let syTm=[],syTick=null,syI=0;
+const syT=(ms,fn)=>{syTm.push(setTimeout(fn,ms))},
+syClr=()=>{syTm.forEach(clearTimeout);syTm=[];clearInterval(syTick)},
+syHalt=id=>{const k=document.getElementById(id);k&&k.classList.add('halt')};
+function syCap(t,ms){syT(ms,()=>{const e=$('#syt');if(!e)return;e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')})}
+function syClock(a,b,ms,bell){clearInterval(syTick);const el=$('#syck');if(!el)return;const t0=performance.now();syTick=setInterval(()=>{const p=Math.min(1,(performance.now()-t0)/ms),m=a+(b-a)*p,h=Math.floor(m/60),mi=Math.floor(m%60);el.textContent=((h+11)%12+1)+':'+pad(mi)+(h<12?' AM':' PM');el.setAttribute('fill',m>bell?'#ff5d6c':'#fff');if(p>=1)clearInterval(syTick)},50)}
+const SYSK='#f2c9a0';
+const syKid=(id,s,x0,x1,ms)=>`<g id="${id}" class="sy-k" style="--x0:${x0}px;--x1:${x1}px;animation:sy-mv ${ms}ms linear both"><g transform="translate(0,150) scale(${s})"><g class="sy-du"><circle cx="-12" cy="-4" r="4"/><circle cx="-12" cy="-4" r="4"/><circle cx="-12" cy="-4" r="4"/></g><g class="sy-bd"><rect x="-14" y="-45" width="9" height="19" rx="3.5" fill="#e8503a"/><g class="sy-g r"><rect x="-3" y="-24" width="6" height="24" rx="3" fill="#1d2748"/><rect x="-3" y="-4" width="10" height="4" rx="2" fill="#fff"/></g><g class="sy-g"><rect x="-3" y="-24" width="6" height="24" rx="3" fill="#2d3a63"/><rect x="-3" y="-4" width="10" height="4" rx="2" fill="#fff"/></g><g class="sy-g"><rect x="-2.5" y="-44" width="5" height="17" rx="2.5" fill="#e0b48a"/></g><rect x="-8" y="-46" width="16" height="24" rx="6" fill="#2f9bff"/><g class="sy-g r"><rect x="-2.5" y="-44" width="5" height="17" rx="2.5" fill="${SYSK}"/></g><g class="sy-hd"><circle cx="1" cy="-55" r="9" fill="${SYSK}"/><path d="M-8-55a9 9 0 0 1 18-3c-5-4-13-4-18 3z" fill="#2b2118"/><circle cx="5" cy="-55" r="1.3" fill="#2b2118"/></g></g></g></g>`;
+const syPer=(x,s,sh,hair)=>`<g transform="translate(${x},150) scale(${s})"><rect x="-6" y="-24" width="5" height="24" rx="2.5" fill="#222a44"/><rect x="1" y="-24" width="5" height="24" rx="2.5" fill="#222a44"/><rect x="-12" y="-46" width="5" height="20" rx="2.5" fill="${sh}"/><rect x="7" y="-46" width="5" height="20" rx="2.5" fill="${sh}"/><rect x="-9" y="-48" width="18" height="26" rx="7" fill="${sh}"/><circle cx="0" cy="-57" r="9" fill="${SYSK}"/><path d="M-9-58a9 9 0 0 1 18 0c-5-4-13-4-18 0z" fill="${hair}"/><circle cx="-3" cy="-57" r="1.2" fill="#2b2118"/><circle cx="3" cy="-57" r="1.2" fill="#2b2118"/><path d="M-3-52q3 2 6 0" stroke="#7a3b2e" stroke-width="1.2" fill="none"/></g>`;
+const syBub=(x,y,t,dl,tx)=>{const w=Math.round(t.length*6.4+18);return `<g class="sy-pp" style="animation-delay:${dl}ms"><rect x="${x}" y="${y}" width="${w}" height="24" rx="10" fill="#fff"/><path d="M${tx} ${y+23}l6 10 5-10z" fill="#fff"/><text x="${x+w/2}" y="${y+16}" text-anchor="middle" font-size="11" font-weight="800" fill="#10203f">${t}</text></g>`};
+const syClk=lab=>`<rect x="8" y="8" width="108" height="42" rx="10" fill="#0a1226" opacity=".9"/><text id="syck" x="62" y="30" text-anchor="middle" font-size="18" font-weight="800" fill="#fff" font-family="ui-monospace,Menlo,monospace">--:--</text><text x="62" y="43" text-anchor="middle" font-size="8.5" fill="#8fa3c7">${lab}</text>`;
+const syAge=t=>`<rect x="240" y="170" width="112" height="22" rx="11" fill="#0a1226" opacity=".9"/><text x="296" y="185" text-anchor="middle" font-size="10.5" font-weight="800" fill="#7fdcff">${t}</text>`;
+const syGrad=(id,a,b)=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="360" height="200" fill="url(#${id})"/>`;
+function scWake(){const z=(x,y,d)=>`<text class="sy-z" x="${x}" y="${y}" font-size="15" font-weight="800" fill="#fff" style="animation-delay:${d}ms">Z</text>`;
+return[`<svg class="sy-s" viewBox="0 0 360 200">${syGrad('gw','#2b2f63','#f4a97a')}
+<rect x="236" y="18" width="84" height="62" rx="5" fill="#16204a" stroke="#c4cde6" stroke-width="3"/><path d="M278 18v62M236 49h84" stroke="#c4cde6" stroke-width="2"/><circle cx="256" cy="36" r="7" fill="#fff6c8"/>
+<rect y="162" width="360" height="38" fill="#5a3f6b"/><rect x="30" y="122" width="196" height="14" rx="4" fill="#7a4a2b"/><rect x="30" y="136" width="8" height="26" fill="#5e3820"/><rect x="218" y="136" width="8" height="26" fill="#5e3820"/><rect x="34" y="108" width="188" height="16" rx="6" fill="#dfe6ff"/>
+<g style="animation:sy-out .2s 3.8s forwards"><ellipse cx="62" cy="104" rx="22" ry="9" fill="#fff"/><circle cx="62" cy="98" r="11" fill="${SYSK}"/><path d="M51 96a11 11 0 0 1 22-3c-6-5-16-5-22 3z" fill="#2b2118"/><path d="M57 99q3 2 6 0M66 99q3 2 6 0" stroke="#2b2118" stroke-width="1.4" fill="none"/><rect x="74" y="98" width="150" height="24" rx="10" fill="#2f9bff"/><path d="M92 98v24M116 98v24M140 98v24" stroke="#1f6fd0" stroke-width="2"/>${z(78,84,0)}${z(90,74,600)}${z(102,64,1200)}
+<g style="animation:sy-out .3s 3.7s forwards"><g style="animation:sy-pop .35s 2.3s both;transform-box:fill-box;transform-origin:50% 100%"><rect x="30" y="30" width="140" height="24" rx="10" fill="#fff"/><path d="M60 53l6 10 5-10z" fill="#fff"/><text x="100" y="46" text-anchor="middle" font-size="11" font-weight="800" fill="#10203f">5 more minutes…</text></g></g></g>
+<g style="animation:sy-fade .3s 3.8s both"><rect x="76" y="82" width="22" height="40" rx="9" fill="#2f9bff"/><circle cx="86" cy="68" r="12" fill="${SYSK}"/><path d="M74 66a12 12 0 0 1 24-3c-7-6-17-6-24 3z" fill="#2b2118"/><circle cx="81" cy="69" r="3.6" fill="#fff"/><circle cx="91" cy="69" r="3.6" fill="#fff"/><circle cx="81" cy="69" r="1.4" fill="#2b2118"/><circle cx="91" cy="69" r="1.4" fill="#2b2118"/><ellipse cx="86" cy="77" rx="3" ry="4" fill="#7a3b2e"/><path d="M78 88L62 70M94 88L110 70" stroke="${SYSK}" stroke-width="6" stroke-linecap="round"/></g>
+${syBub(112,36,'OH NO!! IT IS LATE!',4000,100)}
+<g style="transform-box:fill-box;transform-origin:50% 100%;animation:sy-sh .1s linear infinite alternate"><circle cx="292" cy="140" r="20" fill="#ff5d6c"/><circle cx="292" cy="140" r="14" fill="#fff"/><path d="M292 140v-9M292 140l7 3" stroke="#10203f" stroke-width="2" stroke-linecap="round"/><circle cx="277" cy="118" r="7" fill="#ffd54a"/><circle cx="307" cy="118" r="7" fill="#ffd54a"/><rect x="282" y="158" width="4" height="6" fill="#c33"/><rect x="298" y="158" width="4" height="6" fill="#c33"/></g>
+<path d="M258 126q-9 12 0 26M320 126q9 12 0 26" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" style="animation:sy-tw .4s infinite"/>
+${syClk('School bell 8:00 AM')}${syAge('AGE 8 · MORNING')}</svg>`,
+()=>{syClock(455,479,3800,470);syCap('Vaibhav is 8. The alarm is screaming…',200);syCap('He hits snooze. Just once.',2300);syCap('Wait… what time is it?!',3900)}]}
+function scSchool(){return[`<svg class="sy-s" viewBox="0 0 360 200">${syGrad('gs','#7fcbff','#eaf8ff')}<circle cx="170" cy="34" r="15" fill="#ffd54a"/><rect y="150" width="360" height="50" fill="#79c267"/><rect y="150" width="360" height="9" fill="#d9c89c"/>
+<rect x="215" y="82" width="132" height="68" fill="#c9573b"/><path d="M207 84L281 52L355 84z" fill="#8f3a28"/><rect x="226" y="96" width="16" height="16" rx="2" fill="#cfe9ff"/><rect x="322" y="96" width="16" height="16" rx="2" fill="#cfe9ff"/><rect x="262" y="112" width="30" height="38" rx="2" fill="#4a2318"/><rect x="255" y="84" width="44" height="12" rx="3" fill="#fff"/><text x="277" y="93.5" text-anchor="middle" font-size="9" font-weight="800" fill="#8f3a28">SCHOOL</text>
+<g class="sy-gate" style="animation:sy-gate .5s ease-in 1.5s both"><rect x="260" y="112" width="34" height="38" rx="2" fill="#7b8499"/><path d="M268 112v38M277 112v38M286 112v38" stroke="#5b6377" stroke-width="2"/></g>
+${syPer(318,1.2,'#8b5cf6','#2b2118')}${syKid('k1',.85,-40,236,3700)}${syBub(176,38,'Late again, Vaibhav!',4300,296)}${syClk('School bell 8:00 AM')}${syAge('AGE 8 · SCHOOL')}</svg>`,
+()=>{syClock(470,494,3700,480);syT(3700,()=>syHalt('k1'));syCap('Vaibhav is 8. Running as fast as he can…',200);syCap('The school gate is already shut.',3900)}]}
+function scSkip(a,b){return[`<svg class="sy-s" viewBox="0 0 360 200"><rect width="360" height="200" fill="#071226"/><circle cx="180" cy="86" r="42" fill="none" stroke="#00d4ff" stroke-width="4"/><g style="transform-origin:180px 86px;animation:sy-spin 2.2s linear infinite"><rect x="178" y="56" width="4" height="30" rx="2" fill="#7fdcff"/></g><g style="transform-origin:180px 86px;animation:sy-spin .35s linear infinite"><rect x="178.8" y="47" width="2.6" height="39" rx="1.3" fill="#fff"/></g><circle cx="180" cy="86" r="4" fill="#00d4ff"/><text x="180" y="156" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">${a}</text><text x="180" y="178" text-anchor="middle" font-size="13" font-weight="700" fill="#7fdcff" letter-spacing="2">${b}</text></svg>`,()=>syCap('Time flies…',200)]}
+function scTuition(){return[`<svg class="sy-s" viewBox="0 0 360 200">${syGrad('gt','#ffb26b','#8a63d2')}<circle cx="60" cy="110" r="24" fill="#ffe29a" opacity=".85"/><rect y="150" width="360" height="50" fill="#3f3963"/><rect y="150" width="360" height="8" fill="#5b5486"/>
+<rect x="212" y="72" width="136" height="78" fill="#1f8a8a"/><rect x="206" y="64" width="148" height="10" fill="#146a6a"/><rect x="246" y="78" width="68" height="14" rx="3" fill="#fff"/><text x="280" y="88.5" text-anchor="middle" font-size="9" font-weight="800" fill="#146a6a">TUITION</text>
+<rect x="224" y="102" width="26" height="24" rx="2" fill="#12595a"/><rect x="310" y="102" width="26" height="24" rx="2" fill="#12595a"/>
+<g style="animation:sy-fade .5s 1.6s both"><rect x="224" y="102" width="26" height="24" rx="2" fill="#ffe08a"/><rect x="310" y="102" width="26" height="24" rx="2" fill="#ffe08a"/><circle cx="232" cy="114" r="4" fill="#7a5200"/><circle cx="243" cy="114" r="4" fill="#7a5200"/><circle cx="322" cy="114" r="4" fill="#7a5200"/></g>
+<rect x="268" y="112" width="24" height="38" rx="2" fill="#0f4d4d"/><g class="sy-pp" style="animation-delay:1700ms"><rect x="258" y="118" width="44" height="14" rx="3" fill="#e11d48"/><text x="280" y="127.5" text-anchor="middle" font-size="6" font-weight="800" fill="#fff">CLASS STARTED</text></g>
+${syKid('k2',1.15,-40,208,3700)}${syBub(110,38,'Class already started…',4200,196)}${syClk('Class starts 5:00 PM')}${syAge('AGE 13 · TUITION')}</svg>`,
+()=>{syClock(1008,1036,3700,1020);syT(3700,()=>syHalt('k2'));syCap('Vaibhav is 13. Now it is evening tuition.',200);syCap('Late again. The class has started without him.',3900)}]}
+function scCollege(){return[`<svg class="sy-s" viewBox="0 0 360 200">${syGrad('gc','#9fd4ff','#f4fbff')}<rect y="150" width="360" height="50" fill="#9bb38a"/><rect y="150" width="360" height="8" fill="#cdbf9d"/>
+<path d="M160 72L262 40L364 72z" fill="#9b8a68"/><rect x="170" y="72" width="190" height="78" fill="#d9ccae"/><rect x="224" y="76" width="76" height="13" rx="3" fill="#fff"/><text x="262" y="86" text-anchor="middle" font-size="9" font-weight="800" fill="#6b5a38">COLLEGE</text>
+<rect x="182" y="92" width="10" height="58" fill="#f1e9d4"/><rect x="210" y="92" width="10" height="58" fill="#f1e9d4"/><rect x="304" y="92" width="10" height="58" fill="#f1e9d4"/><rect x="332" y="92" width="10" height="58" fill="#f1e9d4"/>
+<rect x="238" y="104" width="48" height="46" rx="3" fill="#5a3d2b"/><path d="M262 104v46" stroke="#3a2518" stroke-width="2"/>
+${syPer(323,1.3,'#e2574c','#8a8f99')}${syKid('k3',1.4,-40,158,3900)}${syBub(204,52,'Entry is closed.',4400,310)}
+<g style="animation:sy-slide .5s 4000ms both"><rect x="222" y="8" width="132" height="40" rx="10" fill="#fff"/><rect x="222" y="8" width="5" height="40" rx="2" fill="#e11d48"/><text x="236" y="24" font-size="9" font-weight="700" fill="#5a6480">Attendance</text><text x="236" y="41" font-size="15" font-weight="800" fill="#e11d48">68% · too low</text><text x="346" y="24" text-anchor="end" font-size="8" fill="#5a6480">Need 75%</text></g>
+${syClk('Lecture starts 9:00 AM')}${syAge('AGE 17 · COLLEGE')}</svg>`,
+()=>{syClock(526,552,3900,540);syT(3900,()=>syHalt('k3'));syCap('Vaibhav is 17. Now it is college.',200);syCap('Late again. The door is closed and his attendance is falling.',4100)}]}
+function scNight(){const L=(x,y,w,c,d)=>`<rect class="sy-ln" x="${x}" y="${y}" width="${w}" height="5" rx="2.5" fill="${c}" style="animation:sy-line .5s linear ${d}ms both"/>`;
+const rays=[0,45,90,135,180,225,270,315].map(a=>`<line x1="0" y1="-16" x2="0" y2="-22" stroke="#ffd54a" stroke-width="2.5" stroke-linecap="round" transform="rotate(${a})"/>`).join('');
+return[`<svg class="sy-s" viewBox="0 0 360 200">${syGrad('gn','#0a1226','#1b2b57')}
+<rect x="14" y="26" width="76" height="92" rx="6" fill="#0b1836" stroke="#3b4f82" stroke-width="3"/><path d="M52 26v92M14 72h76" stroke="#3b4f82" stroke-width="2"/><circle cx="66" cy="50" r="10" fill="#fff6c8"/><circle cx="30" cy="42" r="1.6" fill="#fff" style="animation:sy-tw 2s infinite"/><circle cx="40" cy="96" r="1.4" fill="#fff" style="animation:sy-tw 2.6s infinite"/><circle cx="76" cy="90" r="1.6" fill="#fff" style="animation:sy-tw 1.8s infinite"/>
+<rect y="172" width="360" height="28" fill="#10182f"/>
+<path d="M290 132L306 94h30l16 38z" fill="#ffe9a0" opacity=".14"/><rect x="319" y="94" width="3" height="38" fill="#c9d0e6"/><path d="M306 94h30l-6-14h-18z" fill="#ffd35a"/>
+<rect x="100" y="96" width="6" height="46" rx="3" fill="#3a3f66"/><rect x="104" y="136" width="46" height="6" rx="3" fill="#3a3f66"/>
+<rect x="112" y="98" width="20" height="44" rx="8" fill="#2f9bff"/><circle cx="124" cy="84" r="11" fill="${SYSK}"/><path d="M113 83a11 11 0 0 1 22-4c-7-6-16-5-22 4z" fill="#2b2118"/><circle cx="130" cy="85" r="1.4" fill="#2b2118"/>
+<rect x="96" y="132" width="250" height="8" rx="2" fill="#7a4a2b"/><rect x="334" y="140" width="8" height="32" fill="#5e3820"/>
+<rect x="116" y="141" width="40" height="9" rx="4" fill="#1d2748"/><rect x="148" y="146" width="9" height="26" rx="4" fill="#1d2748"/><rect x="148" y="169" width="17" height="5" rx="2" fill="#fff"/>
+<line x1="128" y1="108" x2="182" y2="124" stroke="${SYSK}" stroke-width="6" stroke-linecap="round"/><line x1="128" y1="108" x2="146" y2="114" stroke="#2f9bff" stroke-width="7" stroke-linecap="round"/>
+<rect x="178" y="126" width="104" height="6" rx="3" fill="#aab4cf"/><rect x="186" y="68" width="88" height="60" rx="5" fill="#0a1830" stroke="#c4cde6" stroke-width="3"/>
+${L(194,78,58,'#00d4ff',4800)}${L(194,89,40,'#ffb547',5300)}${L(194,100,66,'#1de9b6',5800)}${L(194,111,34,'#9b8cff',6300)}
+<g style="animation:sy-fade .6s 7.2s both"><rect x="189" y="71" width="82" height="54" rx="3" fill="#071a33"/><svg x="199" y="80" width="28" height="28" viewBox="0 0 100 100"><use href="#lg"/></svg><text x="232" y="99" font-size="11" font-weight="800" fill="#fff">OnTime</text><text x="230" y="118" text-anchor="middle" font-size="6.5" fill="#7fdcff">never be late again</text></g>
+<g style="animation:sy-pop .35s .3s both,sy-out .4s 2.5s forwards;transform-box:fill-box;transform-origin:50% 100%"><circle cx="131" cy="73" r="2.6" fill="#fff"/><circle cx="134" cy="62" r="4" fill="#fff"/><ellipse cx="144" cy="38" rx="50" ry="18" fill="#fff"/><text x="144" y="42" text-anchor="middle" font-size="11" font-weight="800" fill="#10203f">Late… again…</text></g>
+<g transform="translate(150,40)"><g style="animation:sy-pop .5s 2.9s both,sy-out .4s 4.7s forwards;transform-box:fill-box;transform-origin:center"><circle r="11" fill="#ffd54a"/><rect x="-5" y="9" width="10" height="6" rx="2" fill="#c9d0e6"/>${rays}</g></g>
+${syAge('AGE 17 · TONIGHT')}</svg>`,
+()=>{syCap('Years of running behind the clock…',200);syCap('Tonight, 17-year-old Vaibhav had an idea.',2900);syCap('What if a website reminded people before every class?',4300);syCap('So Vaibhav started building OnTime…',6500)}]}
+function scEnd(){const cf=Array.from({length:32},(_,i)=>`<i class="sy-cf" style="left:${(i*37)%100}%;--d:${(i*131)%1500}ms;--c:${['#00d4ff','#ffd54a','#ff6b8a','#1de9b6','#9b8cff'][i%5]}"></i>`).join('');
+return[`<div class="sy-en">${cf}<svg class="sy-lg" viewBox="0 0 100 100"><use href="#lg"/></svg><h2>OnTime</h2><p>Built by Vaibhav, 17, a boy who was always late.</p><p class="big">Never be late again.</p><div class="sy-bt"><button class="sy-x" data-a="syre">Replay</button><button class="sy-x pri" data-a="syx">Start using OnTime</button></div></div>`,()=>{const e=$('#syt');if(e)e.textContent=''}]}
+const SYS=[{d:5800,f:scWake},{d:6200,f:scSchool},{d:1800,f:()=>scSkip('5 years later…','AGE 13')},{d:6200,f:scTuition},{d:1800,f:()=>scSkip('4 years later…','AGE 17')},{d:6400,f:scCollege},{d:9200,f:scNight},{d:0,f:scEnd}];
+function syGo(i){syClr();syI=i;const sc=SYS[i],c=$('#syc');if(!sc||!c)return;const[h,run]=sc.f();c.innerHTML=h;c.className='';void c.offsetWidth;c.className='in';const t=$('#syt');if(t)t.textContent='';const sk=$('#sysk');if(sk)sk.style.visibility=i==SYS.length-1?'hidden':'visible';run&&run();if(sc.d)syT(sc.d,()=>syGo(i+1))}
+function syOn(){if($('#sy'))return;const w=document.createElement('div');w.id='sy';w.setAttribute('role','dialog');w.setAttribute('aria-label','The OnTime story');w.innerHTML='<div class="sy-w"><div class="sy-b"><b>The OnTime story</b><button class="sy-x" id="sysk" data-a="syskip">Skip</button><button class="sy-x" data-a="syx" aria-label="Close">✕</button></div><div id="syc"></div><div id="syt" aria-live="polite"></div></div>';document.body.appendChild(w);document.body.style.overflow='hidden';syGo(0)}
+function syOff(){syClr();const w=$('#sy');if(w)w.remove();document.body.style.overflow=''}
+
+render();
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('#ib').hidden=false;if(V=='plan'&&!draft&&!det&&!xd)render()});
+addEventListener('appinstalled',()=>{ip=null;$('#ib').hidden=true;toast('OnTime installed.')});
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+(async()=>{try{sample=await claude.use('sample');if(sample)lim=await sample.limits()}catch(e){}try{dl=await claude.use('downloads')}catch(e){}if(!draft&&!busy)render()})();
+</script>
+</body>
+</html>
