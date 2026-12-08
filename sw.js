@@ -1,4 +1,4 @@
-const C = 'hazri-v2';
+const C = 'ontime-v2';
 const A = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
